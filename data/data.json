@@ -1,0 +1,72 @@
+[
+    {
+        "name": "Mac Studio",
+        "description": "Compact desktop workstation with an Apple M1 Max chip, designed for video editing, 3D work and demanding creative workflows.",
+        "company": "Apple",
+        "date": "2022-03-18",
+        "price": 1999,
+        "used": false,
+        "imageFilename": "mac-studio.png",
+        "category": "High End"
+    },
+    {
+        "name": "Mac mini M2",
+        "description": "A small and quiet desktop with an Apple M2 chip, a modern all-rounder for office work, development and everyday use.",
+        "company": "Apple",
+        "date": "2023-01-24",
+        "price": 599,
+        "used": false,
+        "imageFilename": "mac-mini-m2.png",
+        "category": "Modern Computer"
+    },
+    {
+        "name": "Raspberry Pi 400",
+        "description": "A complete personal computer built into a keyboard, powered by a quad-core ARM processor and ideal for learning to code.",
+        "company": "Raspberry Pi",
+        "date": "2020-11-02",
+        "price": 70,
+        "used": false,
+        "imageFilename": "raspberry-pi-400.png",
+        "category": "Low End"
+    },
+    {
+        "name": "Commodore 64",
+        "description": "The best-selling 8-bit home computer of the 1980s, loved for its sound chip, its graphics and its huge game library.",
+        "company": "Commodore",
+        "date": "1982-08-01",
+        "price": 120,
+        "used": true,
+        "imageFilename": "commodore-64.png",
+        "category": "Low End"
+    },
+    {
+        "name": "ZX Spectrum",
+        "description": "A British home computer with a rubber keyboard that introduced a whole generation to programming and cassette-loaded games.",
+        "company": "Sinclair Research",
+        "date": "1982-04-23",
+        "price": 90,
+        "used": true,
+        "imageFilename": "zx-spectrum.png",
+        "category": "Low End"
+    },
+    {
+        "name": "IBM PC 5150",
+        "description": "The original IBM Personal Computer, the machine that set the standard for the PC architecture used for decades afterwards.",
+        "company": "IBM",
+        "date": "1981-08-12",
+        "price": 1500,
+        "used": true,
+        "imageFilename": "ibm-pc-5150.png",
+        "category": "High End"
+    },
+    {
+        "name": "Amiga 1000",
+        "description": "A multimedia pioneer with a Motorola 68000 processor and advanced graphics and sound, far ahead of its time in 1985.",
+        "company": "Commodore",
+        "date": "1985-07-23",
+        "price": 800,
+        "used": true,
+        "imageFilename": "amiga-1000.png",
+        "category": "High End"
+    }
+]

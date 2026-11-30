@@ -1,0 +1,25 @@
+[
+    { "computerName": "Mac Studio", "type": "CPU", "model": "Apple M1 Max", "price": 700, "description": "Chip with a 10-core CPU and a powerful integrated GPU." },
+    { "computerName": "Mac Studio", "type": "RAM", "model": "32GB unified memory", "price": 400, "description": "Unified memory shared between the CPU and the GPU." },
+    { "computerName": "Mac Studio", "type": "Storage", "model": "512GB SSD", "price": 200, "description": "Fast internal SSD storage soldered to the board." },
+
+    { "computerName": "Mac mini M2", "type": "CPU", "model": "Apple M2", "price": 300, "description": "Efficient 8-core CPU with an integrated GPU." },
+    { "computerName": "Mac mini M2", "type": "RAM", "model": "8GB unified memory", "price": 100, "description": "Base unified memory configuration." },
+    { "computerName": "Mac mini M2", "type": "Storage", "model": "256GB SSD", "price": 80, "description": "Internal SSD storage for the system and apps." },
+
+    { "computerName": "Raspberry Pi 400", "type": "CPU", "model": "Broadcom BCM2711", "price": 20, "description": "Quad-core 64-bit ARM Cortex-A72 processor." },
+    { "computerName": "Raspberry Pi 400", "type": "RAM", "model": "4GB LPDDR4", "price": 15, "description": "Soldered memory shared with the integrated graphics." },
+
+    { "computerName": "Commodore 64", "type": "CPU", "model": "MOS 6510", "price": 15, "description": "8-bit processor running at about 1 MHz." },
+    { "computerName": "Commodore 64", "type": "RAM", "model": "64KB RAM", "price": 10, "description": "The memory that gave the computer its name." },
+
+    { "computerName": "ZX Spectrum", "type": "CPU", "model": "Zilog Z80A", "price": 10, "description": "8-bit processor running at 3.5 MHz." },
+    { "computerName": "ZX Spectrum", "type": "RAM", "model": "48KB RAM", "price": 10, "description": "The most popular memory version of the model." },
+
+    { "computerName": "IBM PC 5150", "type": "CPU", "model": "Intel 8088", "price": 100, "description": "16-bit processor with an 8-bit external bus at 4.77 MHz." },
+    { "computerName": "IBM PC 5150", "type": "RAM", "model": "64KB RAM", "price": 80, "description": "Memory on the motherboard, expandable with cards." },
+    { "computerName": "IBM PC 5150", "type": "Storage", "model": "5.25 inch floppy drive", "price": 120, "description": "Single-sided floppy disk drive for programs and data." },
+
+    { "computerName": "Amiga 1000", "type": "CPU", "model": "Motorola 68000", "price": 60, "description": "16/32-bit processor running at about 7 MHz." },
+    { "computerName": "Amiga 1000", "type": "RAM", "model": "256KB RAM", "price": 50, "description": "Original memory configuration, expandable later." }
+]

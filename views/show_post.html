@@ -1,0 +1,77 @@
+{{> header}}
+
+<main class="container py-5">
+    <div class="row gx-5">
+
+        <!-- Image of the game (if it has one) -->
+        <div class="col-md-6">
+            {{#post.imageFilename}}
+            <img class="img-fluid rounded w-100" src="/post/{{post._id}}/image" alt="{{post.Title}}">
+            {{/post.imageFilename}}
+        </div>
+
+        <!-- Game details and buttons -->
+        <div class="col-md-6">
+            <h1 class="fw-bolder">{{post.Title}}</h1>
+            <p><strong>Company:</strong> {{post.company}}</p>
+            <p><strong>Date:</strong> {{post.date}}</p>
+            <p><strong>Price:</strong> ${{post.price}}</p>
+            <p><strong>Genre:</strong> {{post.genre}}</p>
+            <p><strong>Description:</strong> {{post.description}}</p>
+
+            <div class="d-flex gap-2 mt-3">
+                <a href="/" class="btn btn-secondary">Back to Store</a>
+                <a href="/post/{{post._id}}/edit" class="btn btn-primary">Edit Game</a>
+
+                <!-- Delete is a POST form to avoid deleting data with a simple link -->
+                <form action="/post/{{post._id}}/delete" method="post">
+                    <button type="submit" class="btn btn-danger">Delete Game</button>
+                </form>
+            </div>
+        </div>
+    </div>
+                <!-- Reviews of the game -->
+    <section class="mt-5">
+        <h2>Reviews</h2>
+
+        {{^reviews}}
+        <p class="text-muted">This game has no reviews yet.</p>
+        {{/reviews}}
+
+        {{#reviews}}
+        <div class="card mt-3">
+            <div class="card-body">
+                <h5 class="card-title"><strong>Score:</strong> {{score}}</h5>
+                <p><strong>Source:</strong> {{source}}</p>
+                <p class="card-text">{{text}}</p>
+                <p><strong>Date:</strong> {{date}}</p>
+                                {{#imageFilename}}
+                <img class="img-fluid rounded mb-3" style="max-height: 250px;"
+                    src="/post/{{post._id}}/review/{{_id}}/image" alt="Image of the review">
+                {{/imageFilename}}
+                                                <div class="d-flex gap-2">
+                    <a href="/post/{{post._id}}/review/{{_id}}/edit" class="btn btn-primary">Edit Review</a>
+
+                    <form action="/post/{{post._id}}/review/{{_id}}/delete" method="post">
+                        <button type="submit" class="btn btn-danger">Delete Review</button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        {{/reviews}}
+    </section>
+
+    <!-- New review -->
+    <section class="mt-5">
+        <h2>Add a review</h2>
+        <div class="card mt-3">
+            <div class="card-body">
+                {{#reviewForm}}
+                {{> review_form}}
+                {{/reviewForm}}
+            </div>
+        </div>
+    </section>
+</main>
+
+{{> footer}}
