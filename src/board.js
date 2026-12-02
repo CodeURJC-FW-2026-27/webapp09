@@ -15,7 +15,7 @@ export const UPLOADS_FOLDER = './uploads';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 
-// ---------- Computers ----------
+// ---------- Computers (main entity: PC builds) ----------
 
 export async function addComputer(computer) {
 
@@ -60,7 +60,7 @@ function buildFilter({ search, category } = {}) {
         filter.name = { $regex: escape(search), $options: 'i' };
     }
     if (category) {
-        // Exact match on the category (Gaming, Workstation...), ignoring case and surrounding spaces
+        // Exact match on the category (High End, Low End, Modern Computer), ignoring case and surrounding spaces
         filter.category = { $regex: '^\\s*' + escape(category) + '\\s*$', $options: 'i' };
     }
     return filter;

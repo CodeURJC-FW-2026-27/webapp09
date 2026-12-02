@@ -1,26 +1,37 @@
+Header
+ · HTML
 <!DOCTYPE html>
 <html lang="en">
-
+ 
 <head>
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1" />
-    <title>PC Built Catalog</title>
+    <title>PC Parts Catalog</title>
+    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.3/dist/css/bootstrap.min.css" rel="stylesheet">
     <link href="https://fonts.googleapis.com/css2?family=Orbitron:wght@700&display=swap" rel="stylesheet">
     <!-- Same CSS in the entire website (absolute path so it works on any page) -->
-    <link href="/styles.css" rel="stylesheet" />
+    <link href="/css/style.css" rel="stylesheet" />
 </head>
-
+ 
 <body class="d-flex flex-column min-vh-100">
     <!-- Top bar -->
     <nav class="navbar navbar-expand-lg navbar-light bg-light">
         <div class="container px-4 px-lg-5">
-            <img src="/img/pcbuilt.png" alt="Logo" width="48" height="48" class="d-inline-block align-text-top">
-            <a class="navbar-brand" href="/">PC BUILT CATALOG</a>
-             <!-- Title search, shown on every page. It sends the typed letters to the main page -->
-            <form action="/" method="get" class="d-flex" role="search">
-                {{#genre}}<input type="hidden" name="genre" value="{{.}}">{{/genre}}
-                <input type="text" name="search" value="{{search}}" placeholder="Search..."
-                       aria-label="Search by title" class="form-control me-2">
-                <button type="submit" class="btn btn-outline-dark border border-2 text-white">Search</button>
-            </form>
+            <a class="navbar-brand" href="/">PC Parts Catalog</a>
+            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarSupportedContent" aria-controls="navbarSupportedContent" aria-expanded="false" aria-label="Toggle navigation"><span class="navbar-toggler-icon"></span></button>
+            <div class="collapse navbar-collapse" id="navbarSupportedContent">
+                <ul class="navbar-nav me-auto mb-2 mb-lg-0 ms-lg-4">
+                    <li class="nav-item"><a class="nav-link" href="/">Home</a></li>
+                    <li class="nav-item"><a class="nav-link" href="/computer/new">Build your PC</a></li>
+                </ul>
+                <!-- Name search, shown on every page. It sends the typed letters to the main page -->
+                <form action="/" method="get" class="d-flex" role="search">
+                    {{#category}}<input type="hidden" name="category" value="{{.}}">{{/category}}
+                    <input type="text" name="search" value="{{search}}" placeholder="Search computers..."
+                           aria-label="Search by name" class="form-control me-2">
+                    <button type="submit" class="btn btn-outline-dark">Search</button>
+                </form>
+            </div>
+        </div>
     </nav>
+ 

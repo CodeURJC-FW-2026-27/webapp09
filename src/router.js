@@ -10,10 +10,7 @@ export default router;
 const upload = multer({ dest: board.UPLOADS_FOLDER })
 
 // Available categories for the form (value is what the form stores in the database)
-const FORM_CATEGORIES = [
-    'Gaming', 'Workstation', 'Office', 'Streaming',
-    'Budget', 'Mini PC', 'Server', 'Home Theater'
-];
+const FORM_CATEGORIES = ['High End', 'Low End', 'Modern Computer'];
 
 // Available component types for the component form
 const COMPONENT_TYPES = [
@@ -73,8 +70,12 @@ async function validateComputer(data, currentId = null) {
         }
     }
 
-    if (!data.builder?.trim()) {
-        errors.push('El ensamblador es obligatorio.');
+    if (!data.company?.trim()) {
+        errors.push('La compañía es obligatoria.');
+    }
+
+    if (data.category && !FORM_CATEGORIES.includes(data.category)) {
+        errors.push('La categoría no es válida.');
     }
 
     if (!isValidDate(data.date)) {
@@ -125,15 +126,17 @@ async function saveComputer(req, res) {
         return showError(res, errors, formUrl, 'Volver al formulario');
     }
 
-    const { builder, date, price, category } = req.body;
+    const { company, date, price, category } = req.body;
 
     // Fields to save in the database (trimmed and converted to the correct type)
+    // "used" comes from a checkbox: it is only sent when it is checked
     const fields = {
         name: req.body.name.trim(),
-        builder: builder.trim(),
+        company: company.trim(),
         date: date.trim(),
         price: Number(price),
         description: req.body.description.trim(),
+        used: Boolean(req.body.used),
         ...(category && { category })
     };
 
