@@ -1,89 +1,44 @@
-{{> header}}
+<form class="row g-3" action="{{action}}" method="post" enctype="multipart/form-data">
 
-<div class="container my-5 flex-grow-1" style="max-width: {{#isEdit}}1100px{{/isEdit}}{{^isEdit}}600px{{/isEdit}};">
-    <div class="row g-4">
-
-        <div class="{{#isEdit}}col-md-6{{/isEdit}}{{^isEdit}}col-12{{/isEdit}}">
-            <h1 class="mb-4">{{formTitle}}</h1>
-
-            <form action="{{action}}" method="post" enctype="multipart/form-data">
-
-                <div class="mb-3">
-                    <label class="form-label" for="name">Name</label>
-                    <input class="form-control" type="text" id="name" name="name" value="{{computer.name}}" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="company">Company</label>
-                    <input class="form-control" type="text" id="company" name="company" value="{{computer.company}}" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="category">Category</label>
-                    <select class="form-select" id="category" name="category" required>
-                        <option value="" disabled {{^computer.category}}selected{{/computer.category}}>Select category</option>
-                        {{#categories}}
-                        {{#selected}}
-                        <option value="{{name}}" selected>{{name}}</option>
-                        {{/selected}}
-                        {{^selected}}
-                        <option value="{{name}}">{{name}}</option>
-                        {{/selected}}
-                        {{/categories}}
-                    </select>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="date">Release date</label>
-                    <input class="form-control" type="date" id="date" name="date" value="{{computer.date}}" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="price">Price (€)</label>
-                    <input class="form-control" type="number" id="price" name="price" value="{{computer.price}}"
-                           min="0" max="10000" step="0.01" required>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="description">Description (20-500 characters)</label>
-                    <textarea class="form-control" id="description" name="description" rows="4"
-                              minlength="20" maxlength="500" required>{{computer.description}}</textarea>
-                </div>
-
-                <div class="form-check mb-3">
-                    <input class="form-check-input" type="checkbox" id="used" name="used" {{#computer.used}}checked{{/computer.used}}>
-                    <label class="form-check-label" for="used">Used computer</label>
-                </div>
-
-                <div class="mb-3">
-                    <label class="form-label" for="image">Image</label>
-                    <input class="form-control" type="file" id="image" name="image" accept="image/*">
-                    {{#isEdit}}<div class="form-text">Leave empty to keep the current image.</div>{{/isEdit}}
-                </div>
-
-                <button type="submit" class="btn btn-outline-dark">Save</button>
-                <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
-            </form>
-        </div>
-
-        {{#isEdit}}
-        <div class="col-md-6">
-            <h2 class="mb-4">Current image:</h2>
-
-            {{#computer.imageFilename}}
-            <img src="/computer/{{computer._id}}/image"
-                 alt="{{computer.name}}"
-                 class="img-fluid rounded border"
-                 style="width: 100%; max-height: 450px; object-fit: contain;">
-            {{/computer.imageFilename}}
-
-            {{^computer.imageFilename}}
-            <p>No image available.</p>
-            {{/computer.imageFilename}}
-        </div>
-        {{/isEdit}}
-
+    <div class="col-md-4">
+        <label class="form-label" for="type">Type</label>
+        <select class="form-select" id="type" name="type" required>
+            <option value="" disabled {{^component.type}}selected{{/component.type}}>Select type</option>
+            {{#types}}
+            {{#selected}}
+            <option value="{{name}}" selected>{{name}}</option>
+            {{/selected}}
+            {{^selected}}
+            <option value="{{name}}">{{name}}</option>
+            {{/selected}}
+            {{/types}}
+        </select>
     </div>
-</div>
 
-{{> footer}}
+    <div class="col-md-4">
+        <label class="form-label" for="model">Model</label>
+        <input class="form-control" type="text" id="model" name="model" value="{{component.model}}" required>
+    </div>
+
+    <div class="col-md-4">
+        <label class="form-label" for="price">Price (€)</label>
+        <input class="form-control" type="number" id="price" name="price" value="{{component.price}}"
+               min="0" max="5000" step="0.01" required>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label" for="description">Description (10-1000 characters)</label>
+        <textarea class="form-control" id="description" name="description" rows="3"
+                  minlength="10" maxlength="1000" required>{{component.description}}</textarea>
+    </div>
+
+    <div class="col-12">
+        <label class="form-label" for="image">Image</label>
+        <input class="form-control" type="file" id="image" name="image" accept="image/*">
+    </div>
+
+    <div class="col-12">
+        <button type="submit" class="btn btn-outline-dark">Save</button>
+        <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
+    </div>
+</form>
