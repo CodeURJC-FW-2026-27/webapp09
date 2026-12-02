@@ -1,5 +1,9 @@
 {{> header}}
-    <div class="container my-5" style="max-width: {{#isEdit}}1100px{{/isEdit}}{{^isEdit}}600px{{/isEdit}};">
+    <style>
+        .computer-form-edit { max-width: 1100px; }
+        .computer-form-create { max-width: 600px; }
+    </style>
+    <div class="container my-5 {{#isEdit}}computer-form-edit{{/isEdit}}{{^isEdit}}computer-form-create{{/isEdit}}">
         <div class="row g-4">
     <div class="{{#isEdit}}col-md-6{{/isEdit}}{{^isEdit}}col-12{{/isEdit}}">
         <h1 class="mb-4">{{formTitle}}</h1>
