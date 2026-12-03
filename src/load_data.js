@@ -28,7 +28,7 @@ if (existingComputers === 0) {
 
     // We copy the images to the uploads folder, creating it if it doesn't exist
     await fs.mkdir(board.UPLOADS_FOLDER, { recursive: true });
-    await fs.cp(DATA_FOLDER + '/images', board.UPLOADS_FOLDER, { recursive: true });
+    await fs.cp(DATA_FOLDER + '/uploads', board.UPLOADS_FOLDER, { recursive: true });
     console.log('Demo data loaded');
 } else {
     console.log('The database already has data: demo data not loaded');

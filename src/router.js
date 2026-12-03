@@ -408,11 +408,13 @@ router.post('/computer/:id/component/new', upload.single('image'), saveComponent
 router.post('/computer/:id/component/:componentId/delete', async (req, res) => {
 
     const detailUrl = `/computer/${req.params.id}`;
-    const component = await board.deleteComponent(req.params.componentId);
+    const component = await board.getComponent(req.params.componentId);
 
-    if (!component) {
+    if (!component || component.computerId.toString() !== req.params.id) {
         return showError(res, ['El componente no existe.'], detailUrl, 'Volver al ordenador');
     }
+
+    await board.deleteComponent(req.params.componentId);
 
     // If the component had an image, we also delete the file from uploads
     await removeUpload(component.imageFilename);
@@ -443,7 +445,7 @@ router.get('/computer/:id/component/:componentId/image', async (req, res) => {
 
     const component = await board.getComponent(req.params.componentId);
 
-    if (!component?.imageFilename) {
+    if (!component || component.computerId.toString() !== req.params.id || !component.imageFilename) {
         return showError(res, ['El componente no tiene imagen.'], `/computer/${req.params.id}`, 'Volver al ordenador');
     }
 
