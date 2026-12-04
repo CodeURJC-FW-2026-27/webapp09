@@ -34,6 +34,15 @@
 
     <div class="col-12">
         <label class="form-label" for="image">Image</label>
+
+        {{#component.imageFilename}}
+        <div class="mb-2">
+            <img class="img-thumbnail" style="max-height: 150px;"
+                 src="{{cancelUrl}}/component/{{component._id}}/image" alt="{{component.model}}">
+            <p class="form-text mb-0">Current image. If you do not choose another one, it will be kept.</p>
+        </div>
+        {{/component.imageFilename}}
+
         <input class="form-control" type="file" id="image" name="image" accept="image/*">
     </div>
 

@@ -317,6 +317,8 @@ function componentFormData(action, component, cancelUrl) {
 
 const MIN_COMPONENT_DESCRIPTION = 10;
 const MAX_COMPONENT_DESCRIPTION = 1000;
+const MAX_COMPONENT_MODEL = 100;
+const MAX_COMPONENT_PRICE = 5000;
 
 // Checks the component data and returns a list of errors (empty if everything is fine)
 async function validateComponent(data, computerId, currentId = null) {
@@ -327,7 +329,7 @@ async function validateComponent(data, computerId, currentId = null) {
     const model = data.model?.trim();
     const description = data.description?.trim();
 
-    if (!type || !COMPONENT_TYPES.includes(type)) {
+    if (!type || COMPONENT_TYPES.indexOf(type) === -1) {
         errors.push('El tipo de componente no es válido.');
     } else {
         // The type cannot match another component of the same PC build
@@ -339,10 +341,12 @@ async function validateComponent(data, computerId, currentId = null) {
 
     if (!model) {
         errors.push('El modelo es obligatorio.');
+    } else if (model.length > MAX_COMPONENT_MODEL) {
+        errors.push(`El modelo no puede tener más de ${MAX_COMPONENT_MODEL} caracteres.`);
     }
 
-    if (!data.price?.trim() || !Number.isFinite(price) || price < 0 || price > 5000) {
-        errors.push('El precio debe ser un número entre 0 y 5000.');
+    if (!data.price?.trim() || isNaN(price) || price < 0 || price > MAX_COMPONENT_PRICE) {
+        errors.push(`El precio debe ser un número entre 0 y ${MAX_COMPONENT_PRICE}.`);
     }
 
     if (!description || description.length < MIN_COMPONENT_DESCRIPTION || description.length > MAX_COMPONENT_DESCRIPTION) {
@@ -384,14 +388,17 @@ async function saveComponent(req, res) {
         description: req.body.description.trim()
     };
 
-    // If a new image is uploaded, replace the previous one; otherwise, keep the current image
+    // If a new image is uploaded, it replaces the previous one; otherwise, the current image is kept
     if (req.file) {
         fields.imageFilename = req.file.filename;
-        await removeUpload(oldComponent?.imageFilename);
     }
 
     if (isEdit) {
         await board.updateComponent(componentId, fields);
+
+        if (req.file) {
+            await removeUpload(oldComponent.imageFilename);
+        }
 
         return showMessage(res, 'Componente actualizado', 'El componente ha sido actualizado correctamente.',
             detailUrl, 'Volver al ordenador');

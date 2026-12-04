@@ -32,42 +32,9 @@
         </div>
     </div>
 
-    <!-- Components of the computer -->
-    <section class="mt-5">
-        <h2>Components</h2>
+     </div>
 
-        {{^components}}
-        <p class="text-muted">This computer has no components yet.</p>
-        {{/components}}
-
-        <div class="row row-cols-1 row-cols-md-2 g-4 mt-1">
-            {{#components}}
-            <div class="col">
-                <div class="card h-100 shadow-sm">
-                    {{#imageFilename}}
-                    <img class="card-img-top" style="max-height: 250px; object-fit: contain;"
-                         src="/computer/{{computer._id}}/component/{{_id}}/image" alt="{{model}}">
-                    {{/imageFilename}}
-
-                    <div class="card-body">
-                        <h3 class="h5">{{model}}</h3>
-                        <p class="mb-1"><strong>Type:</strong> {{type}}</p>
-                        <p class="mb-1"><strong>Price:</strong> €{{price}}</p>
-                        <p class="card-text">{{description}}</p>
-
-                        <div class="d-flex gap-2">
-                            <a href="/computer/{{computer._id}}/component/{{_id}}/edit" class="btn btn-primary btn-sm">Edit</a>
-
-                            <form action="/computer/{{computer._id}}/component/{{_id}}/delete" method="post">
-                                <button type="submit" class="btn btn-danger btn-sm">Delete</button>
-                            </form>
-                        </div>
-                    </div>
-                </div>
-            </div>
-            {{/components}}
-        </div>
-    </section>
+    {{> components_list}}
 
     <!-- New component -->
     <section class="mt-5">
