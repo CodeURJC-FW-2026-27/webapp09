@@ -12,6 +12,7 @@ const computers = db.collection('computers');
 const components = db.collection('components');
 
 export const UPLOADS_FOLDER = './uploads';
+export const DATA_UPLOADS_FOLDER = './data/uploads';
 
 const escape = (text) => text.replace(/[.*+?^${}()|[\]\\]/g, '\\$&');
 

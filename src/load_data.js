@@ -3,6 +3,8 @@ import * as board from './board.js';
 
 const DATA_FOLDER = './data';
 
+await fs.mkdir(board.UPLOADS_FOLDER, { recursive: true });
+
 // We only load the demo data if the database is empty, to avoid overwriting existing data.
 const existingComputers = await board.countComputers();
 
@@ -26,9 +28,6 @@ if (existingComputers === 0) {
         await board.addComponent({ ...component, computerId: computerIds[computerName] });
     }
 
-    // We copy the images to the uploads folder, creating it if it doesn't exist
-    await fs.mkdir(board.UPLOADS_FOLDER, { recursive: true });
-    await fs.cp(DATA_FOLDER + '/uploads', board.UPLOADS_FOLDER, { recursive: true });
     console.log('Demo data loaded');
 } else {
     console.log('The database already has data: demo data not loaded');

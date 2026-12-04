@@ -57,37 +57,37 @@ async function validateComputer(data, currentId = null) {
     const description = data.description?.trim();
 
     if (!name) {
-        errors.push('El nombre es obligatorio.');
+        errors.push('Name is required.');
     } else {
         // The name must start with a capital letter
         if (!/^[A-ZÁÉÍÓÚÑ]/.test(name)) {
-            errors.push('El nombre debe empezar por mayúscula.');
+            errors.push('Name must start with a capital letter.');
         }
         // The name cannot match another PC build's name
         const existing = await board.getComputerByName(name);
         if (existing && existing._id.toString() !== currentId) {
-            errors.push('Ya existe un ordenador con ese nombre.');
+            errors.push('A PC build with this name already exists.');
         }
     }
 
     if (!data.company?.trim()) {
-        errors.push('La compañía es obligatoria.');
+        errors.push('Company is required.');
     }
 
     if (data.category && !FORM_CATEGORIES.includes(data.category)) {
-        errors.push('La categoría no es válida.');
+        errors.push('Category is invalid.');
     }
 
     if (!isValidDate(data.date)) {
-        errors.push('La fecha no es válida.');
+        errors.push('Date is invalid.');
     }
 
     if (!data.price?.trim() || !Number.isFinite(price) || price < 0 || price > 10000) {
-        errors.push('El precio debe ser un número entre 0 y 10000.');
+        errors.push('Price must be a number between 0 and 10000.');
     }
 
     if (!description || description.length < MIN_DESCRIPTION || description.length > MAX_DESCRIPTION) {
-        errors.push(`La descripción debe tener entre ${MIN_DESCRIPTION} y ${MAX_DESCRIPTION} caracteres.`);
+        errors.push(`Description must be between ${MIN_DESCRIPTION} and ${MAX_DESCRIPTION} characters.`);
     }
 
     return errors;
@@ -123,7 +123,7 @@ async function saveComputer(req, res) {
 
     if (errors.length > 0) {
         await removeUpload(req.file?.filename);
-        return showError(res, errors, formUrl, 'Volver al formulario');
+        return showError(res, errors, formUrl, 'Back to form');
     }
 
     const { company, date, price, category } = req.body;
@@ -146,8 +146,8 @@ async function saveComputer(req, res) {
 
         const result = await board.addComputer(fields);
 
-        return showMessage(res, 'Ordenador creado', 'El ordenador ha sido creado correctamente.',
-            `/computer/${result.insertedId}`, 'Ver el ordenador');
+        return showMessage(res, 'PC build created', 'The PC build was created successfully.',
+            `/computer/${result.insertedId}`, 'View PC build');
     }
 
     // Editing an existing PC build
@@ -155,7 +155,7 @@ async function saveComputer(req, res) {
 
     if (!oldComputer) {
         await removeUpload(req.file?.filename);
-        return showError(res, ['El ordenador no existe.'], '/', 'Ir a la página principal');
+        return showError(res, ['PC build does not exist.'], '/', 'Go to homepage');
     }
 
     // If a new image is uploaded, replace the previous one; otherwise, keep the current image
@@ -166,8 +166,8 @@ async function saveComputer(req, res) {
 
     await board.updateComputer(id, fields);
 
-    showMessage(res, 'Ordenador actualizado', 'El ordenador ha sido actualizado correctamente.',
-        `/computer/${id}`, 'Volver al ordenador');
+    showMessage(res, 'PC build updated', 'The PC build was updated successfully.',
+        `/computer/${id}`, 'Back to PC build');
 }
 
 router.get('/', async (req, res) => {
@@ -238,7 +238,7 @@ router.get('/computer/:id', async (req, res) => {
     const computer = await board.getComputer(req.params.id);
 
     if (!computer) {
-        return showError(res, ['El ordenador no existe.'], '/', 'Ir a la página principal');
+        return showError(res, ['PC build does not exist.'], '/', 'Go to homepage');
     }
 
     const components = await board.getComponentsByComputer(req.params.id);
@@ -257,7 +257,7 @@ router.get('/computer/:id/edit', async (req, res) => {
     const computer = await board.getComputer(req.params.id);
 
     if (!computer) {
-        return showError(res, ['El ordenador no existe.'], '/', 'Ir a la página principal');
+        return showError(res, ['PC build does not exist.'], '/', 'Go to homepage');
     }
 
     renderForm(res, 'Edit PC Build', `/computer/${req.params.id}/edit`, computer, `/computer/${req.params.id}`);
@@ -271,7 +271,7 @@ router.post('/computer/:id/delete', async (req, res) => {
     const computer = await board.deleteComputer(req.params.id);
 
     if (!computer) {
-        return showError(res, ['El ordenador no existe.'], '/', 'Ir a la página principal');
+        return showError(res, ['PC build does not exist.'], '/', 'Go to homepage');
     }
 
     // if the PC build had an image, we also delete the file from uploads
@@ -283,7 +283,7 @@ router.post('/computer/:id/delete', async (req, res) => {
         await removeUpload(component.imageFilename);
     }
 
-    showMessage(res, 'Ordenador eliminado', 'El ordenador ha sido eliminado correctamente.', '/', 'Ir a la página principal');
+    showMessage(res, 'PC build deleted', 'The PC build was deleted successfully.', '/', 'Go to homepage');
 });
 
 // Renders the form for creating or editing a PC build, with the current values filled in
@@ -299,7 +299,7 @@ router.get('/computer/:id/image', async (req, res) => {
     const computer = await board.getComputer(req.params.id);
 
     if (!computer?.imageFilename) {
-        return showError(res, ['El ordenador no tiene imagen.'], `/computer/${req.params.id}`, 'Volver al ordenador');
+        return showError(res, ['This PC build has no image.'], `/computer/${req.params.id}`, 'Back to PC build');
     }
 
     res.download(board.UPLOADS_FOLDER + '/' + computer.imageFilename);
@@ -330,27 +330,27 @@ async function validateComponent(data, computerId, currentId = null) {
     const description = data.description?.trim();
 
     if (!type || COMPONENT_TYPES.indexOf(type) === -1) {
-        errors.push('El tipo de componente no es válido.');
+        errors.push('Component type is invalid.');
     } else {
         // The type cannot match another component of the same PC build
         const existing = await board.getComponentByType(computerId, type);
         if (existing && existing._id.toString() !== currentId) {
-            errors.push('Este ordenador ya tiene un componente de ese tipo.');
+            errors.push('This PC build already has a component of this type.');
         }
     }
 
     if (!model) {
-        errors.push('El modelo es obligatorio.');
+        errors.push('Model is required.');
     } else if (model.length > MAX_COMPONENT_MODEL) {
-        errors.push(`El modelo no puede tener más de ${MAX_COMPONENT_MODEL} caracteres.`);
+        errors.push(`Model cannot be longer than ${MAX_COMPONENT_MODEL} characters.`);
     }
 
     if (!data.price?.trim() || isNaN(price) || price < 0 || price > MAX_COMPONENT_PRICE) {
-        errors.push(`El precio debe ser un número entre 0 y ${MAX_COMPONENT_PRICE}.`);
+        errors.push(`Price must be a number between 0 and ${MAX_COMPONENT_PRICE}.`);
     }
 
     if (!description || description.length < MIN_COMPONENT_DESCRIPTION || description.length > MAX_COMPONENT_DESCRIPTION) {
-        errors.push(`La descripción debe tener entre ${MIN_COMPONENT_DESCRIPTION} y ${MAX_COMPONENT_DESCRIPTION} caracteres.`);
+        errors.push(`Description must be between ${MIN_COMPONENT_DESCRIPTION} and ${MAX_COMPONENT_DESCRIPTION} characters.`);
     }
 
     return errors;
@@ -371,14 +371,14 @@ async function saveComponent(req, res) {
     // The PC build must exist and, when editing, the component must belong to that PC build
     if (!computer || (isEdit && oldComponent?.computerId.toString() !== computerId)) {
         await removeUpload(req.file?.filename);
-        return showError(res, ['El ordenador o el componente no existe.'], '/', 'Ir a la página principal');
+        return showError(res, ['PC build or component does not exist.'], '/', 'Go to homepage');
     }
 
     const errors = await validateComponent(req.body, computerId, componentId);
 
     if (errors.length > 0) {
         await removeUpload(req.file?.filename);
-        return showError(res, errors, formUrl, 'Volver al formulario');
+        return showError(res, errors, formUrl, 'Back to form');
     }
 
     const fields = {
@@ -400,13 +400,13 @@ async function saveComponent(req, res) {
             await removeUpload(oldComponent.imageFilename);
         }
 
-        return showMessage(res, 'Componente actualizado', 'El componente ha sido actualizado correctamente.',
-            detailUrl, 'Volver al ordenador');
+        return showMessage(res, 'Component updated', 'The component was updated successfully.',
+            detailUrl, 'Back to PC build');
     }
 
     await board.addComponent({ ...fields, computerId: computer._id });
 
-    showMessage(res, 'Componente creado', 'El componente ha sido creado correctamente.', detailUrl, 'Volver al ordenador');
+    showMessage(res, 'Component created', 'The component was created successfully.', detailUrl, 'Back to PC build');
 }
 
 // Create a new component for the PC build
@@ -418,7 +418,7 @@ router.post('/computer/:id/component/:componentId/delete', async (req, res) => {
     const component = await board.getComponent(req.params.componentId);
 
     if (!component || component.computerId.toString() !== req.params.id) {
-        return showError(res, ['El componente no existe.'], detailUrl, 'Volver al ordenador');
+        return showError(res, ['Component does not exist.'], detailUrl, 'Back to PC build');
     }
 
     await board.deleteComponent(req.params.componentId);
@@ -426,7 +426,7 @@ router.post('/computer/:id/component/:componentId/delete', async (req, res) => {
     // If the component had an image, we also delete the file from uploads
     await removeUpload(component.imageFilename);
 
-    showMessage(res, 'Componente eliminado', 'El componente ha sido eliminado correctamente.', detailUrl, 'Volver al ordenador');
+    showMessage(res, 'Component deleted', 'The component was deleted successfully.', detailUrl, 'Back to PC build');
 });
 
 // Edit form, filled with the current values of the component
@@ -435,7 +435,7 @@ router.get('/computer/:id/component/:componentId/edit', async (req, res) => {
     const component = await board.getComponent(req.params.componentId);
 
     if (!component || component.computerId.toString() !== req.params.id) {
-        return showError(res, ['El componente no existe.'], '/', 'Ir a la página principal');
+        return showError(res, ['Component does not exist.'], '/', 'Go to homepage');
     }
 
     const detailUrl = `/computer/${req.params.id}`;
@@ -453,7 +453,7 @@ router.get('/computer/:id/component/:componentId/image', async (req, res) => {
     const component = await board.getComponent(req.params.componentId);
 
     if (!component || component.computerId.toString() !== req.params.id || !component.imageFilename) {
-        return showError(res, ['El componente no tiene imagen.'], `/computer/${req.params.id}`, 'Volver al ordenador');
+        return showError(res, ['This component has no image.'], `/computer/${req.params.id}`, 'Back to PC build');
     }
 
     res.download(board.UPLOADS_FOLDER + '/' + component.imageFilename);
