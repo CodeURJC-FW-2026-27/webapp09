@@ -207,7 +207,7 @@ router.get('/', async (req, res) => {
         active: c.value.toLowerCase() === category.toLowerCase()
     }));
 
-    res.render('index', {
+    res.render('Index', {
         computers,
         search,
         category,
