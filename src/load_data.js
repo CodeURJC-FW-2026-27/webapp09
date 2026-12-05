@@ -5,14 +5,23 @@ const DATA_FOLDER = './data';
 
 await fs.mkdir(board.UPLOADS_FOLDER, { recursive: true });
 
+const dataString = await fs.readFile(DATA_FOLDER + '/data.json', 'utf8');
+const computers = JSON.parse(dataString);
+
+// Copy tracked demo images into the ignored uploads folder so they can be served by the web server, and all user can see the demo data images.
+for (const computer of computers) {
+    if (computer.imageFilename) {
+        await fs.copyFile(
+            board.DATA_UPLOADS_FOLDER + '/' + computer.imageFilename,
+            board.UPLOADS_FOLDER + '/' + computer.imageFilename
+        );
+    }
+}
+
 // We only load the demo data if the database is empty, to avoid overwriting existing data.
 const existingComputers = await board.countComputers();
 
 if (existingComputers === 0) {
-
-    const dataString = await fs.readFile(DATA_FOLDER + '/data.json', 'utf8');
-    const computers = JSON.parse(dataString);
-
     // If there are no PC builds, we delete any existing components so they don't end up orphaned.
     await board.deleteComponents();
 
