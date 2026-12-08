@@ -2,6 +2,8 @@
 const MIN_DESCRIPTION = 20;
 const MAX_DESCRIPTION = 500;
 const MAX_PRICE = 10000;
+// Milliseconds to wait after the last key press before asking the server
+const NAME_CHECK_DELAY = 400;
 
 // Validation rule of each field: receives the value and returns an error message ('' if it is valid)
 const validators = {
@@ -76,6 +78,29 @@ function validateForm(form) {
     }
     return valid;
 }
+// Asks the server if the name is free. Returns true only if it is available
+async function checkNameAvailability(form) {
+
+    const nameField = form.elements['name'];
+    const name = nameField.value.trim();
+
+    if (validators.name(name) !== '') {
+        return false;
+    }
+
+    const params = new URLSearchParams({ name, id: form.dataset.computerId });
+    const response = await fetch(`/computer/check-name?${params}`);
+    const result = await response.json();
+
+    // Ignore the answer if the user has changed the name while waiting for the server
+    if (nameField.value.trim() !== name) {
+        return false;
+    }
+
+    showFieldError(nameField, result.message);
+
+    return result.valid;
+}
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -87,10 +112,22 @@ document.addEventListener('DOMContentLoaded', () => {
         field.addEventListener('input', () => validateField(field));
     }
 
-    // Do not send the form if there is any error
-    form.addEventListener('submit', (event) => {
-        if (!validateForm(form)) {
-            event.preventDefault();
+    // Ask the server about the name once the user stops typing
+    let nameTimer;
+    form.elements['name'].addEventListener('input', () => {
+        clearTimeout(nameTimer);
+        nameTimer = setTimeout(() => checkNameAvailability(form), NAME_CHECK_DELAY);
+    });
+
+    form.addEventListener('submit', async (event) => {
+        // The check needs the server, so the form is sent manually once everything is correct
+        event.preventDefault();
+
+        const valid = validateForm(form);
+        const available = await checkNameAvailability(form);
+
+        if (valid && available) {
+            form.submit();
         }
     });
 });

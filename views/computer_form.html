@@ -6,7 +6,7 @@
         <div class="{{#isEdit}}col-md-6{{/isEdit}}{{^isEdit}}col-12{{/isEdit}}">
             <h1 class="mb-4">{{formTitle}}</h1>
 
-            <form id="computer-form" action="{{action}}" method="post" enctype="multipart/form-data" novalidate>
+            <form id="computer-form" action="{{action}}" method="post" enctype="multipart/form-data" data-computer-id="{{computer._id}}" novalidate>
 
                 <div class="mb-3">
                     <label class="form-label" for="name">Name</label>

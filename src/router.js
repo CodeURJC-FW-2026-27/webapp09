@@ -48,6 +48,14 @@ function isValidDate(date) {
     return Boolean(date) && !Number.isNaN(Date.parse(date));
 }
 
+// Checks if the name is already used by another PC build
+async function isNameTaken(name, currentId) {
+
+    const existing = await board.getComputerByName(name);
+
+    return Boolean(existing) && existing._id.toString() !== currentId;
+}
+
 // Checks the form data and returns a list of errors (empty if everything is fine)
 async function validateComputer(data, currentId = null) {
 
@@ -64,8 +72,7 @@ async function validateComputer(data, currentId = null) {
             errors.push('Name must start with a capital letter.');
         }
         // The name cannot match another PC build's name
-        const existing = await board.getComputerByName(name);
-        if (existing && existing._id.toString() !== currentId) {
+        if (await isNameTaken(name, currentId)) {
             errors.push('A PC build with this name already exists.');
         }
     }
@@ -232,6 +239,20 @@ router.get('/computer/new', (req, res) => {
 
 // create a new PC build
 router.post('/computer/new', upload.single('image'), saveComputer);
+
+// Tells the client if a PC build name is available (used by the AJAX validation of the form)
+router.get('/computer/check-name', async (req, res) => {
+
+    const name = typeof req.query.name === 'string' ? req.query.name.trim() : '';
+    const id = typeof req.query.id === 'string' ? req.query.id : null;
+
+    const taken = name !== '' && await isNameTaken(name, id);
+
+    res.json({
+        valid: !taken,
+        message: taken ? 'A PC build with this name already exists.' : ''
+    });
+});
 
 router.get('/computer/:id', async (req, res) => {
 
