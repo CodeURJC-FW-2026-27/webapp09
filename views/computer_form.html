@@ -63,7 +63,17 @@
 
                 <div class="mb-3">
                     <label class="form-label" for="image">Image</label>
-                    <input class="form-control" type="file" id="image" name="image" accept="image/*">
+
+                    <div id="image-drop-area" class="border rounded p-3 text-center">
+                        <p class="mb-2">Drag an image here or choose a file</p>
+                        <input class="form-control" type="file" id="image" name="image" accept="image/*">
+
+                        <img id="image-preview" class="img-fluid rounded border mt-3 d-none" alt="Selected image preview"
+                            style="max-height: 250px; object-fit: contain;">
+                        <button type="button" id="remove-image" class="btn btn-outline-danger btn-sm mt-2 d-none">Remove image</button>
+                    </div>
+
+                    <input type="hidden" id="remove-image-flag" name="removeImage" value="false">
                     {{#isEdit}}<div class="form-text">Leave empty to keep the current image.</div>{{/isEdit}}
                 </div>
 
@@ -80,10 +90,11 @@
             <h2 class="mb-4">Current image:</h2>
 
             {{#computer.imageFilename}}
-            <img src="/computer/{{computer._id}}/image"
+            <img id="current-image" src="/computer/{{computer._id}}/image"
                  alt="{{computer.name}}"
                  class="img-fluid rounded border"
                  style="width: 100%; max-height: 450px; object-fit: contain;">
+                 <button type="button" id="remove-current-image" class="btn btn-outline-danger btn-sm mt-2">Remove current image</button>
             {{/computer.imageFilename}}
 
             {{^computer.imageFilename}}

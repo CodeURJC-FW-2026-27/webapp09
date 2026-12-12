@@ -144,6 +144,58 @@ async function sendForm(form) {
         setSaving(false);
     }
 }
+// Shows the preview of the selected image (or hides it if there is no image selected)
+function showImagePreview() {
+
+    const input = document.getElementById('image');
+    const preview = document.getElementById('image-preview');
+
+    // "accept" only filters the file dialog, so the type must be checked here too
+    if (input.files[0] && !input.files[0].type.startsWith('image/')) {
+        input.value = '';
+        showErrorModal(['The selected file is not an image.']);
+    }
+
+    const file = input.files[0];
+
+    if (file) {
+        preview.src = URL.createObjectURL(file);
+    }
+
+    preview.classList.toggle('d-none', !file);
+    document.getElementById('remove-image').classList.toggle('d-none', !file);
+}
+
+// Clears the selected image
+function removeSelectedImage() {
+
+    document.getElementById('image').value = '';
+    showImagePreview();
+}
+
+// Puts the dropped file in the file input, only if it is a single image
+function dropImage(event) {
+
+    event.preventDefault();
+
+    const files = event.dataTransfer.files;
+
+    if (files.length !== 1) {
+        showErrorModal(['Drop a single image file.']);
+        return;
+    }
+
+    document.getElementById('image').files = files;
+    showImagePreview();
+}
+
+// Marks the current image to be deleted when the form is saved, and hides it
+function removeCurrentImage() {
+
+    document.getElementById('remove-image-flag').value = 'true';
+    document.getElementById('current-image').classList.add('d-none');
+    document.getElementById('remove-current-image').classList.add('d-none');
+}
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -161,6 +213,29 @@ document.addEventListener('DOMContentLoaded', () => {
         clearTimeout(nameTimer);
         nameTimer = setTimeout(() => checkNameAvailability(form), NAME_CHECK_DELAY);
     });
+
+    // Image: preview, remove and drag and drop
+    const dropArea = document.getElementById('image-drop-area');
+
+    document.getElementById('image').addEventListener('change', showImagePreview);
+    document.getElementById('remove-image').addEventListener('click', removeSelectedImage);
+
+    // dragover must be cancelled, otherwise the browser does not allow dropping on the area
+    dropArea.addEventListener('dragover', (event) => {
+        event.preventDefault();
+        dropArea.classList.add('border-primary');
+    });
+    dropArea.addEventListener('dragleave', () => dropArea.classList.remove('border-primary'));
+    dropArea.addEventListener('drop', (event) => {
+        dropArea.classList.remove('border-primary');
+        dropImage(event);
+    });
+
+    // This button only exists when editing a PC build that has an image
+    const removeCurrentButton = document.getElementById('remove-current-image');
+    if (removeCurrentButton) {
+        removeCurrentButton.addEventListener('click', removeCurrentImage);
+    }
 
     form.addEventListener('submit', async (event) => {
         // The check needs the server, so the form is sent manually once everything is correct
