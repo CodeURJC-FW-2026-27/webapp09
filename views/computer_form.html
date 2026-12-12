@@ -67,7 +67,10 @@
                     {{#isEdit}}<div class="form-text">Leave empty to keep the current image.</div>{{/isEdit}}
                 </div>
 
-                <button type="submit" class="btn btn-outline-dark">Save</button>
+                <button type="submit" id="save-button" class="btn btn-outline-dark">
+                    <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
+                    Save
+                </button>
                 <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
             </form>
         </div>
@@ -91,6 +94,21 @@
 
     </div>
 </div>
-
+<div class="modal fade" id="error-modal" tabindex="-1" aria-labelledby="error-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="error-modal-title">The PC build could not be saved</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <ul id="error-modal-list" class="mb-0"></ul>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
+            </div>
+        </div>
+    </div>
+</div>
 <script src="/js/computer_form.js"></script>
 {{> footer}}

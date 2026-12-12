@@ -38,6 +38,13 @@ function showMessage(res, title, message, nextUrl, nextText) {
     res.render('message', { title, message, nextUrl, nextText });
 }
 
+// Sends a list of errors as JSON (used by the AJAX forms)
+function sendErrors(res, errors, status = 400) {
+
+    res.status(status).json({ valid: false, errors });
+}
+
+
 // minimum and maximum length of the description field
 const MIN_DESCRIPTION = 20;
 const MAX_DESCRIPTION = 500;
@@ -119,18 +126,18 @@ function buildUrl({ search, category, page }) {
 }
 
 // Saves a PC build: serves both for creating (without id) and editing (with id)
+
 async function saveComputer(req, res) {
 
     const id = req.params.id;
     const isEdit = Boolean(id);
-    const formUrl = isEdit ? `/computer/${id}/edit` : '/computer/new';
 
     // We validate the data and, if there are errors, we delete the uploaded image (if any) and show the error page
     const errors = await validateComputer(req.body, id);
 
     if (errors.length > 0) {
         await removeUpload(req.file?.filename);
-        return showError(res, errors, formUrl, 'Back to form');
+        return sendErrors(res, errors);
     }
 
     const { company, date, price, category } = req.body;
@@ -153,8 +160,7 @@ async function saveComputer(req, res) {
 
         const result = await board.addComputer(fields);
 
-        return showMessage(res, 'PC build created', 'The PC build was created successfully.',
-            `/computer/${result.insertedId}`, 'View PC build');
+        return res.json({ valid: true, id: result.insertedId });
     }
 
     // Editing an existing PC build
@@ -162,7 +168,7 @@ async function saveComputer(req, res) {
 
     if (!oldComputer) {
         await removeUpload(req.file?.filename);
-        return showError(res, ['PC build does not exist.'], '/', 'Go to homepage');
+        return sendErrors(res, ['PC build does not exist.'], 404);
     }
 
     // If a new image is uploaded, replace the previous one; otherwise, keep the current image
@@ -173,9 +179,9 @@ async function saveComputer(req, res) {
 
     await board.updateComputer(id, fields);
 
-    showMessage(res, 'PC build updated', 'The PC build was updated successfully.',
-        `/computer/${id}`, 'Back to PC build');
+    res.json({ valid: true, id });
 }
+
 
 router.get('/', async (req, res) => {
 

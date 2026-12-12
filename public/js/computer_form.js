@@ -101,6 +101,49 @@ async function checkNameAvailability(form) {
 
     return result.valid;
 }
+// Shows the spinner and blocks the save button while the request is running
+function setSaving(saving) {
+
+    const button = document.getElementById('save-button');
+
+    button.disabled = saving;
+    button.querySelector('.spinner-border').classList.toggle('d-none', !saving);
+}
+
+// Shows the Bootstrap dialog with the list of errors
+function showErrorModal(errors) {
+
+    const list = document.getElementById('error-modal-list');
+    list.innerHTML = '';
+
+    for (const error of errors) {
+        const item = document.createElement('li');
+        item.textContent = error;
+        list.appendChild(item);
+    }
+
+    bootstrap.Modal.getOrCreateInstance(document.getElementById('error-modal')).show();
+}
+
+// Sends the form in the background. If it is correct, goes to the detail page of the PC build
+async function sendForm(form) {
+
+    setSaving(true);
+
+    const response = await fetch(form.action, {
+        method: 'POST',
+        body: new FormData(form)
+    });
+
+    const result = await response.json();
+
+    if (result.valid) {
+        window.location = `/computer/${result.id}`;
+    } else {
+        showErrorModal(result.errors);
+        setSaving(false);
+    }
+}
 
 document.addEventListener('DOMContentLoaded', () => {
 
@@ -127,7 +170,7 @@ document.addEventListener('DOMContentLoaded', () => {
         const available = await checkNameAvailability(form);
 
         if (valid && available) {
-            form.submit();
+            await sendForm(form);
         }
     });
 });
