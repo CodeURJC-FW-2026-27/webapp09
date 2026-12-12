@@ -40,59 +40,27 @@
             {{/computers}}
 
             <!-- Row of computer cards -->
-            <div class="row gx-4 gx-lg-5 row-cols-1 row-cols-sm-2 row-cols-lg-3">
-                {{#computers}}
-                <div class="col mb-5">
-                    <div class="card h-100 shadow-sm">
-                        {{#imageFilename}}
-                        <img class="card-img-top pc-img" src="/computer/{{_id}}/image" alt="{{name}}">
-                        {{/imageFilename}}
-                        {{^imageFilename}}
-                        <div class="card-img-top pc-img bg-secondary-subtle d-flex align-items-center justify-content-center text-muted" style="height: 200px;">No image</div>
-                        {{/imageFilename}}
-
-                        <div class="card-body p-4">
-                            <div class="text-center">
-                                <h3 class="h5 fw-bolder">{{name}}</h3>
-                                <p class="mb-1 text-muted">{{company}}</p>
-                                <p class="mb-2">
-                                    {{#category}}<span class="badge bg-dark">{{category}}</span>{{/category}}
-                                    {{#used}}<span class="badge bg-warning text-dark">Used</span>{{/used}}
-                                    {{^used}}<span class="badge bg-success">New</span>{{/used}}
-                                </p>
-                                <span class="fw-bold">€{{price}}</span>
-                            </div>
-                        </div>
-
-                        <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
-                            <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="/computer/{{_id}}">View Details</a></div>
-                        </div>
-                    </div>
-                </div>
-                {{/computers}}
+            <div id="computers-grid" class="row gx-4 gx-lg-5 row-cols-1 row-cols-sm-2 row-cols-lg-3">
+                {{> computer_cards}}
             </div>
 
-            <!-- Pagination -->
-            {{#showPagination}}
-            <nav aria-label="Pagination">
-                <ul class="pagination justify-content-center">
-                    {{#hasPrevious}}
-                    <li class="page-item"><a class="page-link" href="{{previousUrl}}">Previous</a></li>
-                    {{/hasPrevious}}
-
-                    {{#pages}}
-                    <li class="page-item {{#current}}active{{/current}}"><a class="page-link" href="{{url}}">{{number}}</a></li>
-                    {{/pages}}
-
-                    {{#hasNext}}
-                    <li class="page-item"><a class="page-link" href="{{nextUrl}}">Next</a></li>
-                    {{/hasNext}}
-                </ul>
-            </nav>
-            {{/showPagination}}
+            <!-- Infinite scroll: when this element becomes visible the next page is requested -->
+            {{#hasMore}}
+            <div id="scroll-sentinel" class="text-center py-4">
+                <div class="spinner-border text-dark d-none" role="status">
+                    <span class="visually-hidden">Loading...</span>
+                </div>
+                <div class="alert alert-danger d-none mb-0" role="alert">
+                    The next computers could not be loaded.
+                    <button type="button" class="btn btn-sm btn-outline-danger ms-2">Retry</button>
+                </div>
+            </div>
+            {{/hasMore}}
 
         </div>
     </section>
 </main>
+
+<script src="/js/infinite_scroll.js"></script>
 
 {{> footer}}

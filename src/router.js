@@ -107,22 +107,46 @@ async function validateComputer(data, currentId = null) {
     return errors;
 }
 
-// Number of PC builds shown on each page of the main page
+// Number of PC builds loaded each time the main page asks for more (infinite scroll)
 const COMPUTERS_PER_PAGE = 6;
 
 // Categories offered as filter buttons (same values as the form)
 const CATEGORIES = FORM_CATEGORIES.map(name => ({ value: name, label: name }));
 
 // Builds a main page URL keeping the current search and category
-function buildUrl({ search, category, page }) {
+function buildUrl({ search, category }) {
 
     const params = new URLSearchParams();
     if (search) params.set('search', search);
     if (category) params.set('category', category);
-    if (page > 1) params.set('page', page);
 
     const query = params.toString();
     return query ? '/?' + query : '/';
+}
+
+// Reads the optional search and category query parameters (anything that is not plain text is ignored)
+function readFilters(query) {
+
+    return {
+        search: typeof query.search === 'string' ? query.search.trim() : '',
+        category: typeof query.category === 'string' ? query.category.trim() : ''
+    };
+}
+
+// Returns one page of PC builds (page 1 is the first) and whether there are more pages after it.
+// It asks for one extra element: if it exists there is a next page, so no extra count query is needed
+async function loadComputersPage(filters, page) {
+
+    const found = await board.getComputersPage({
+        ...filters,
+        skip: (page - 1) * COMPUTERS_PER_PAGE,
+        limit: COMPUTERS_PER_PAGE + 1
+    });
+
+    return {
+        computers: found.slice(0, COMPUTERS_PER_PAGE),
+        hasMore: found.length > COMPUTERS_PER_PAGE
+    };
 }
 
 // Saves a PC build: serves both for creating (without id) and editing (with id)
@@ -189,35 +213,13 @@ async function saveComputer(req, res) {
 
 router.get('/', async (req, res) => {
 
-    // Query parameters are optional; ignore anything that is not plain text
-    const search = typeof req.query.search === 'string' ? req.query.search.trim() : '';
-    const category = typeof req.query.category === 'string' ? req.query.category.trim() : '';
+    const filters = readFilters(req.query);
+    const { search, category } = filters;
 
-    const total = await board.countComputers({ search, category });
-    const totalPages = Math.max(1, Math.ceil(total / COMPUTERS_PER_PAGE));
+    // Only the first page is rendered here; the rest is loaded by the browser while scrolling
+    const { computers, hasMore } = await loadComputersPage(filters, 1);
 
-    // Keep the requested page inside the valid range
-    const requested = parseInt(req.query.page, 10);
-    const page = Number.isInteger(requested) ? Math.min(Math.max(requested, 1), totalPages) : 1;
-
-    const computers = await board.getComputersPage({
-        search,
-        category,
-        skip: (page - 1) * COMPUTERS_PER_PAGE,
-        limit: COMPUTERS_PER_PAGE
-    });
-
-    // One link per page, with the current one marked
-    const pages = [];
-    for (let number = 1; number <= totalPages; number++) {
-        pages.push({
-            number,
-            url: buildUrl({ search, category, page: number }),
-            current: number === page
-        });
-    }
-
-    // Category buttons: changing the category always goes back to page 1
+    // Category buttons: changing the category keeps the current search
     const categories = CATEGORIES.map(c => ({
         label: c.label,
         url: buildUrl({ search, category: c.value }),
@@ -226,19 +228,27 @@ router.get('/', async (req, res) => {
 
     res.render('Index', {
         computers,
+        hasMore,
         search,
         category,
         categories,
         allCategoriesUrl: buildUrl({ search }),
         allCategoriesActive: !category,
-        filtered: Boolean(search || category),
-        pages,
-        showPagination: totalPages > 1,
-        hasPrevious: page > 1,
-        previousUrl: buildUrl({ search, category, page: page - 1 }),
-        hasNext: page < totalPages,
-        nextUrl: buildUrl({ search, category, page: page + 1 })
+        filtered: Boolean(search || category)
     });
+});
+
+// Next pages of the main page for the infinite scroll: returns only the HTML of the cards.
+// The header X-Has-More tells the browser if it has to keep asking
+router.get('/computers/page', async (req, res) => {
+
+    const requested = parseInt(req.query.page, 10);
+    const page = Number.isInteger(requested) && requested > 0 ? requested : 1;
+
+    const { computers, hasMore } = await loadComputersPage(readFilters(req.query), page);
+
+    res.set('X-Has-More', String(hasMore));
+    res.render('computer_cards', { computers });
 });
 
 // new PC build form

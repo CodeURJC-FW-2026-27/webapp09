@@ -1,0 +1,30 @@
+<!-- Cards of the main page. Used by Index.html (first page) and by /computers/page (infinite scroll) -->
+{{#computers}}
+<div class="col mb-5">
+    <div class="card h-100 shadow-sm">
+        {{#imageFilename}}
+        <img class="card-img-top pc-img" src="/computer/{{_id}}/image" alt="{{name}}">
+        {{/imageFilename}}
+        {{^imageFilename}}
+        <div class="card-img-top pc-img bg-secondary-subtle d-flex align-items-center justify-content-center text-muted" style="height: 200px;">No image</div>
+        {{/imageFilename}}
+
+        <div class="card-body p-4">
+            <div class="text-center">
+                <h3 class="h5 fw-bolder">{{name}}</h3>
+                <p class="mb-1 text-muted">{{company}}</p>
+                <p class="mb-2">
+                    {{#category}}<span class="badge bg-dark">{{category}}</span>{{/category}}
+                    {{#used}}<span class="badge bg-warning text-dark">Used</span>{{/used}}
+                    {{^used}}<span class="badge bg-success">New</span>{{/used}}
+                </p>
+                <span class="fw-bold">€{{price}}</span>
+            </div>
+        </div>
+
+        <div class="card-footer p-4 pt-0 border-top-0 bg-transparent">
+            <div class="text-center"><a class="btn btn-outline-dark mt-auto" href="/computer/{{_id}}">View Details</a></div>
+        </div>
+    </div>
+</div>
+{{/computers}}

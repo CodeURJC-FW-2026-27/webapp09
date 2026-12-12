@@ -1,25 +1,366 @@
 [
-    { "computerName": "Mac Studio", "type": "CPU", "model": "Apple M1 Max", "price": 700, "description": "Chip with a 10-core CPU and a powerful integrated GPU." },
-    { "computerName": "Mac Studio", "type": "RAM", "model": "32GB unified memory", "price": 400, "description": "Unified memory shared between the CPU and the GPU." },
-    { "computerName": "Mac Studio", "type": "Storage", "model": "512GB SSD", "price": 200, "description": "Fast internal SSD storage soldered to the board." },
-
-    { "computerName": "Mac mini M2", "type": "CPU", "model": "Apple M2", "price": 300, "description": "Efficient 8-core CPU with an integrated GPU." },
-    { "computerName": "Mac mini M2", "type": "RAM", "model": "8GB unified memory", "price": 100, "description": "Base unified memory configuration." },
-    { "computerName": "Mac mini M2", "type": "Storage", "model": "256GB SSD", "price": 80, "description": "Internal SSD storage for the system and apps." },
-
-    { "computerName": "Raspberry Pi 400", "type": "CPU", "model": "Broadcom BCM2711", "price": 20, "description": "Quad-core 64-bit ARM Cortex-A72 processor." },
-    { "computerName": "Raspberry Pi 400", "type": "RAM", "model": "4GB LPDDR4", "price": 15, "description": "Soldered memory shared with the integrated graphics." },
-
-    { "computerName": "Commodore 64", "type": "CPU", "model": "MOS 6510", "price": 15, "description": "8-bit processor running at about 1 MHz." },
-    { "computerName": "Commodore 64", "type": "RAM", "model": "64KB RAM", "price": 10, "description": "The memory that gave the computer its name." },
-
-    { "computerName": "ZX Spectrum", "type": "CPU", "model": "Zilog Z80A", "price": 10, "description": "8-bit processor running at 3.5 MHz." },
-    { "computerName": "ZX Spectrum", "type": "RAM", "model": "48KB RAM", "price": 10, "description": "The most popular memory version of the model." },
-
-    { "computerName": "IBM PC 5150", "type": "CPU", "model": "Intel 8088", "price": 100, "description": "16-bit processor with an 8-bit external bus at 4.77 MHz." },
-    { "computerName": "IBM PC 5150", "type": "RAM", "model": "64KB RAM", "price": 80, "description": "Memory on the motherboard, expandable with cards." },
-    { "computerName": "IBM PC 5150", "type": "Storage", "model": "5.25 inch floppy drive", "price": 120, "description": "Single-sided floppy disk drive for programs and data." },
-
-    { "computerName": "Amiga 1000", "type": "CPU", "model": "Motorola 68000", "price": 60, "description": "16/32-bit processor running at about 7 MHz." },
-    { "computerName": "Amiga 1000", "type": "RAM", "model": "256KB RAM", "price": 50, "description": "Original memory configuration, expandable later." }
+    {
+        "computerName": "Mac Studio",
+        "type": "CPU",
+        "model": "Apple M1 Max",
+        "price": 700,
+        "description": "Chip with a 10-core CPU and a powerful integrated GPU."
+    },
+    {
+        "computerName": "Mac Studio",
+        "type": "RAM",
+        "model": "32GB unified memory",
+        "price": 400,
+        "description": "Unified memory shared between the CPU and the GPU."
+    },
+    {
+        "computerName": "Mac Studio",
+        "type": "Storage",
+        "model": "512GB SSD",
+        "price": 200,
+        "description": "Fast internal SSD storage soldered to the board."
+    },
+    {
+        "computerName": "Mac mini M2",
+        "type": "CPU",
+        "model": "Apple M2",
+        "price": 300,
+        "description": "Efficient 8-core CPU with an integrated GPU."
+    },
+    {
+        "computerName": "Mac mini M2",
+        "type": "RAM",
+        "model": "8GB unified memory",
+        "price": 100,
+        "description": "Base unified memory configuration."
+    },
+    {
+        "computerName": "Mac mini M2",
+        "type": "Storage",
+        "model": "256GB SSD",
+        "price": 80,
+        "description": "Internal SSD storage for the system and apps."
+    },
+    {
+        "computerName": "Raspberry Pi 400",
+        "type": "CPU",
+        "model": "Broadcom BCM2711",
+        "price": 20,
+        "description": "Quad-core 64-bit ARM Cortex-A72 processor."
+    },
+    {
+        "computerName": "Raspberry Pi 400",
+        "type": "RAM",
+        "model": "4GB LPDDR4",
+        "price": 15,
+        "description": "Soldered memory shared with the integrated graphics."
+    },
+    {
+        "computerName": "Commodore 64",
+        "type": "CPU",
+        "model": "MOS 6510",
+        "price": 15,
+        "description": "8-bit processor running at about 1 MHz."
+    },
+    {
+        "computerName": "Commodore 64",
+        "type": "RAM",
+        "model": "64KB RAM",
+        "price": 10,
+        "description": "The memory that gave the computer its name."
+    },
+    {
+        "computerName": "ZX Spectrum",
+        "type": "CPU",
+        "model": "Zilog Z80A",
+        "price": 10,
+        "description": "8-bit processor running at 3.5 MHz."
+    },
+    {
+        "computerName": "ZX Spectrum",
+        "type": "RAM",
+        "model": "48KB RAM",
+        "price": 10,
+        "description": "The most popular memory version of the model."
+    },
+    {
+        "computerName": "IBM PC 5150",
+        "type": "CPU",
+        "model": "Intel 8088",
+        "price": 100,
+        "description": "16-bit processor with an 8-bit external bus at 4.77 MHz."
+    },
+    {
+        "computerName": "IBM PC 5150",
+        "type": "RAM",
+        "model": "64KB RAM",
+        "price": 80,
+        "description": "Memory on the motherboard, expandable with cards."
+    },
+    {
+        "computerName": "IBM PC 5150",
+        "type": "Storage",
+        "model": "5.25 inch floppy drive",
+        "price": 120,
+        "description": "Single-sided floppy disk drive for programs and data."
+    },
+    {
+        "computerName": "Amiga 1000",
+        "type": "CPU",
+        "model": "Motorola 68000",
+        "price": 60,
+        "description": "16/32-bit processor running at about 7 MHz."
+    },
+    {
+        "computerName": "Amiga 1000",
+        "type": "RAM",
+        "model": "256KB RAM",
+        "price": 50,
+        "description": "Original memory configuration, expandable later."
+    },
+    {
+        "computerName": "Alienware Aurora R16",
+        "type": "CPU",
+        "model": "Intel Core i7-13700F",
+        "price": 330,
+        "description": "Sixteen-core processor with high clock speeds for gaming and content creation."
+    },
+    {
+        "computerName": "Alienware Aurora R16",
+        "type": "GPU",
+        "model": "NVIDIA GeForce RTX 4070",
+        "price": 600,
+        "description": "Graphics card with ray tracing and DLSS support for smooth high-resolution gaming."
+    },
+    {
+        "computerName": "Alienware Aurora R16",
+        "type": "RAM",
+        "model": "16GB DDR5",
+        "price": 90,
+        "description": "Fast dual-channel memory kit for modern games and multitasking."
+    },
+    {
+        "computerName": "Corsair One i500",
+        "type": "CPU",
+        "model": "Intel Core i9-12900K",
+        "price": 550,
+        "description": "High-end processor with a hybrid design of performance and efficiency cores."
+    },
+    {
+        "computerName": "Corsair One i500",
+        "type": "GPU",
+        "model": "NVIDIA GeForce RTX 3080 Ti",
+        "price": 1100,
+        "description": "Powerful graphics card, liquid-cooled to fit inside the compact case."
+    },
+    {
+        "computerName": "Corsair One i500",
+        "type": "Storage",
+        "model": "2TB NVMe SSD",
+        "price": 160,
+        "description": "Very fast storage for large projects and game libraries."
+    },
+    {
+        "computerName": "HP Omen 45L",
+        "type": "CPU",
+        "model": "Intel Core i9-12900K",
+        "price": 550,
+        "description": "Processor cooled by a dedicated cage at the top of the case."
+    },
+    {
+        "computerName": "HP Omen 45L",
+        "type": "GPU",
+        "model": "NVIDIA GeForce RTX 3080",
+        "price": 750,
+        "description": "Graphics card for demanding games at high resolutions."
+    },
+    {
+        "computerName": "HP Omen 45L",
+        "type": "Cooler",
+        "model": "Omen Cryo Chamber",
+        "price": 120,
+        "description": "Cooling chamber that isolates the processor heat from the rest of the components."
+    },
+    {
+        "computerName": "Lenovo Legion Tower 7i",
+        "type": "CPU",
+        "model": "Intel Core i7-13700KF",
+        "price": 380,
+        "description": "Unlocked processor that leaves room for overclocking."
+    },
+    {
+        "computerName": "Lenovo Legion Tower 7i",
+        "type": "GPU",
+        "model": "NVIDIA GeForce RTX 4070 Ti",
+        "price": 800,
+        "description": "Graphics card for smooth gaming at high resolutions."
+    },
+    {
+        "computerName": "Lenovo Legion Tower 7i",
+        "type": "Case",
+        "model": "Legion Tower glass chassis",
+        "price": 130,
+        "description": "Mid-tower chassis with a tempered glass side panel and good airflow."
+    },
+    {
+        "computerName": "Mac mini M4",
+        "type": "CPU",
+        "model": "Apple M4",
+        "price": 350,
+        "description": "Ten-core chip with a very efficient design and a fast integrated GPU."
+    },
+    {
+        "computerName": "Mac mini M4",
+        "type": "RAM",
+        "model": "16GB unified memory",
+        "price": 150,
+        "description": "Base memory configuration shared between the CPU and the GPU."
+    },
+    {
+        "computerName": "Mac mini M4",
+        "type": "Storage",
+        "model": "256GB SSD",
+        "price": 90,
+        "description": "Internal SSD for the system and everyday applications."
+    },
+    {
+        "computerName": "Intel NUC 13 Pro",
+        "type": "CPU",
+        "model": "Intel Core i5-1340P",
+        "price": 280,
+        "description": "Efficient mobile processor suited to office work and light multitasking."
+    },
+    {
+        "computerName": "Intel NUC 13 Pro",
+        "type": "RAM",
+        "model": "16GB DDR4 SODIMM",
+        "price": 45,
+        "description": "Laptop-format memory module that can be easily replaced."
+    },
+    {
+        "computerName": "Intel NUC 13 Pro",
+        "type": "Storage",
+        "model": "512GB NVMe SSD",
+        "price": 55,
+        "description": "M.2 solid-state drive with fast read and write speeds."
+    },
+    {
+        "computerName": "Framework Desktop",
+        "type": "CPU",
+        "model": "AMD Ryzen AI Max 385",
+        "price": 400,
+        "description": "Processor with a powerful integrated GPU that removes the need for a separate graphics card."
+    },
+    {
+        "computerName": "Framework Desktop",
+        "type": "RAM",
+        "model": "32GB LPDDR5X",
+        "price": 250,
+        "description": "Fast soldered memory shared between the CPU and the integrated graphics."
+    },
+    {
+        "computerName": "Framework Desktop",
+        "type": "Storage",
+        "model": "1TB NVMe SSD",
+        "price": 90,
+        "description": "Replaceable M.2 drive for the system and user data."
+    },
+    {
+        "computerName": "Lenovo ThinkCentre M70q",
+        "type": "CPU",
+        "model": "Intel Core i5-12400T",
+        "price": 200,
+        "description": "Low-power desktop processor suited to continuous office use."
+    },
+    {
+        "computerName": "Lenovo ThinkCentre M70q",
+        "type": "RAM",
+        "model": "8GB DDR4",
+        "price": 30,
+        "description": "Standard memory module that can be upgraded if more memory is needed."
+    },
+    {
+        "computerName": "Minisforum UM790 Pro",
+        "type": "CPU",
+        "model": "AMD Ryzen 9 7940HS",
+        "price": 400,
+        "description": "Eight-core processor with a capable integrated graphics unit."
+    },
+    {
+        "computerName": "Minisforum UM790 Pro",
+        "type": "RAM",
+        "model": "32GB DDR5",
+        "price": 110,
+        "description": "Dual-channel memory that keeps the mini PC fast under load."
+    },
+    {
+        "computerName": "Minisforum UM790 Pro",
+        "type": "Storage",
+        "model": "1TB NVMe SSD",
+        "price": 85,
+        "description": "Fast M.2 drive for the system and projects."
+    },
+    {
+        "computerName": "Amstrad CPC 464",
+        "type": "CPU",
+        "model": "Zilog Z80A",
+        "price": 10,
+        "description": "8-bit processor running at 4 MHz."
+    },
+    {
+        "computerName": "Amstrad CPC 464",
+        "type": "RAM",
+        "model": "64KB RAM",
+        "price": 12,
+        "description": "Memory shared between the program and the video display."
+    },
+    {
+        "computerName": "Atari 800XL",
+        "type": "CPU",
+        "model": "MOS 6502C",
+        "price": 12,
+        "description": "8-bit processor running at about 1.8 MHz."
+    },
+    {
+        "computerName": "Atari 800XL",
+        "type": "RAM",
+        "model": "64KB RAM",
+        "price": 14,
+        "description": "Full memory that made the model popular with game developers."
+    },
+    {
+        "computerName": "BBC Micro Model B",
+        "type": "CPU",
+        "model": "MOS 6502",
+        "price": 12,
+        "description": "8-bit processor running at 2 MHz."
+    },
+    {
+        "computerName": "BBC Micro Model B",
+        "type": "RAM",
+        "model": "32KB RAM",
+        "price": 20,
+        "description": "Memory that allowed advanced graphics modes for the time."
+    },
+    {
+        "computerName": "BBC Micro Model B",
+        "type": "Storage",
+        "model": "5.25 inch floppy drive",
+        "price": 90,
+        "description": "Optional disk drive that improved on loading from cassette."
+    },
+    {
+        "computerName": "Raspberry Pi Zero 2 W",
+        "type": "CPU",
+        "model": "Broadcom BCM2710A1",
+        "price": 5,
+        "description": "Quad-core 64-bit ARM Cortex-A53 processor."
+    },
+    {
+        "computerName": "Raspberry Pi Zero 2 W",
+        "type": "RAM",
+        "model": "512MB LPDDR2",
+        "price": 5,
+        "description": "Small memory that is enough for lightweight Linux projects."
+    }
 ]

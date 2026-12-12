@@ -68,5 +68,135 @@
         "used": true,
         "imageFilename": "amiga-1000.jpg",
         "category": "High End"
+    },
+    {
+        "name": "Alienware Aurora R16",
+        "description": "Gaming tower with a distinctive liquid-cooling-ready chassis, built for high frame rates in modern games and heavy multitasking.",
+        "company": "Dell",
+        "date": "2023-06-15",
+        "price": 2499,
+        "used": false,
+        "imageFilename": "alienware-aurora-r16.jpg",
+        "category": "High End"
+    },
+    {
+        "name": "Corsair One i500",
+        "description": "Compact liquid-cooled workstation that packs a desktop-class processor and graphics card into a small, quiet vertical case.",
+        "company": "Corsair",
+        "date": "2021-05-20",
+        "price": 3999,
+        "used": false,
+        "imageFilename": "corsair-one-i500.jpg",
+        "category": "High End"
+    },
+    {
+        "name": "HP Omen 45L",
+        "description": "Large gaming desktop with a cooling system that separates the processor from the rest of the case to keep temperatures low.",
+        "company": "HP",
+        "date": "2022-09-08",
+        "price": 2799,
+        "used": false,
+        "imageFilename": "hp-omen-45l.jpg",
+        "category": "High End"
+    },
+    {
+        "name": "Lenovo Legion Tower 7i",
+        "description": "Mid-tower gaming desktop with a tempered glass side panel, RGB lighting and enough room for upgrades over time.",
+        "company": "Lenovo",
+        "date": "2023-03-10",
+        "price": 2199,
+        "used": false,
+        "imageFilename": "lenovo-legion-tower-7i.jpg",
+        "category": "High End"
+    },
+    {
+        "name": "Mac mini M4",
+        "description": "Very small desktop with an Apple M4 chip, quiet and efficient, perfect for office work, programming and light creative tasks.",
+        "company": "Apple",
+        "date": "2024-11-08",
+        "price": 599,
+        "used": false,
+        "imageFilename": "mac-mini-m4.jpg",
+        "category": "Modern Computer"
+    },
+    {
+        "name": "Intel NUC 13 Pro",
+        "description": "Tiny mini PC with a modern Intel Core processor, easy to mount behind a monitor and ideal for home office use.",
+        "company": "Intel",
+        "date": "2023-02-01",
+        "price": 649,
+        "used": false,
+        "imageFilename": "intel-nuc-13-pro.jpg",
+        "category": "Modern Computer"
+    },
+    {
+        "name": "Framework Desktop",
+        "description": "Compact and repairable desktop with a powerful integrated GPU, designed so every part can be replaced or upgraded.",
+        "company": "Framework",
+        "date": "2025-08-01",
+        "price": 1099,
+        "used": false,
+        "imageFilename": "framework-desktop.jpg",
+        "category": "Modern Computer"
+    },
+    {
+        "name": "Lenovo ThinkCentre M70q",
+        "description": "Reliable ultra-small business desktop, widely used in offices and classrooms thanks to its low power consumption.",
+        "company": "Lenovo",
+        "date": "2022-04-12",
+        "price": 450,
+        "used": false,
+        "imageFilename": "lenovo-thinkcentre-m70q.jpg",
+        "category": "Modern Computer"
+    },
+    {
+        "name": "Minisforum UM790 Pro",
+        "description": "Mini PC with a Ryzen processor and fast storage, offering desktop-level performance in a box smaller than a book.",
+        "company": "Minisforum",
+        "date": "2023-08-22",
+        "price": 520,
+        "used": false,
+        "imageFilename": "minisforum-um790-pro.jpg",
+        "category": "Modern Computer"
+    },
+    {
+        "name": "Amstrad CPC 464",
+        "description": "British 8-bit home computer with a built-in cassette player and a colour monitor, popular for games across Europe.",
+        "company": "Amstrad",
+        "date": "1984-04-21",
+        "price": 250,
+        "used": true,
+        "imageFilename": "amstrad-cpc-464.jpg",
+        "category": "Low End"
+    },
+    {
+        "name": "Atari 800XL",
+        "description": "Home computer from Atari with custom graphics and sound chips, remembered for its games and its strong 8-bit community.",
+        "company": "Atari",
+        "date": "1983-06-01",
+        "price": 180,
+        "used": true,
+        "imageFilename": "atari-800xl.jpg",
+        "category": "Low End"
+    },
+    {
+        "name": "BBC Micro Model B",
+        "description": "Educational computer used in British schools for decades that helped inspire a generation of programmers and engineers.",
+        "company": "Acorn Computers",
+        "date": "1981-12-01",
+        "price": 335,
+        "used": true,
+        "imageFilename": "bbc-micro-model-b.jpg",
+        "category": "Low End"
+    },
+    {
+        "name": "Raspberry Pi Zero 2 W",
+        "description": "Tiny and very cheap single-board computer with wireless connectivity, great for embedded projects and learning electronics.",
+        "company": "Raspberry Pi",
+        "date": "2021-10-28",
+        "price": 15,
+        "used": false,
+        "imageFilename": "raspberry-pi-zero-2-w.jpg",
+        "category": "Low End"
     }
 ]
