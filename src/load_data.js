@@ -11,10 +11,18 @@ const computers = JSON.parse(dataString);
 // Copy tracked demo images into the ignored uploads folder so they can be served by the web server, and all user can see the demo data images.
 for (const computer of computers) {
     if (computer.imageFilename) {
-        await fs.copyFile(
-            board.DATA_UPLOADS_FOLDER + '/' + computer.imageFilename,
-            board.UPLOADS_FOLDER + '/' + computer.imageFilename
-        );
+        const destination = board.UPLOADS_FOLDER + '/' + computer.imageFilename;
+        try {
+            await fs.copyFile(
+                board.DATA_UPLOADS_FOLDER + '/' + computer.imageFilename,
+                destination
+            );
+        } catch (error) {
+            if (error.code !== 'ENOENT') {
+                throw error;
+            }
+            await fs.copyFile('./public/images/' + computer.imageFilename, destination);
+        }
     }
 }
 

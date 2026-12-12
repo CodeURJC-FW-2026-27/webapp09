@@ -1,9 +1,8 @@
-// Infinite scroll of the main page: when the sentinel (below the grid) becomes visible,
-// the next page of computers is requested to the server and appended to the grid
+// Fetch and append another page when the sentinel nears the viewport.
 
 const FIRST_LOADED_PAGE = 1;
 // Start loading a bit before the user reaches the end of the page
-const PRELOAD_MARGIN = '300px';
+const PRELOAD_MARGIN = '0px';
 
 const sentinel = document.getElementById('scroll-sentinel');
 

@@ -211,7 +211,7 @@ $env:PORT = 8080; npm start
 
 When the application starts and both collections are empty, it:
 
-1. Copies the sample images from the `data/` folder to the `uploads/` folder, giving each one a managed name.
+1. Copies each sample image from `data/uploads/` to `uploads/`, falling back to `public/images/` when it is not in `data/uploads/`.
 2. Inserts nine example computers (three of each type) with two components each.
 
 If the database already contains data, nothing is inserted. Since the catalog shows 6 computers per page, the sample data fills two pages.
@@ -291,10 +291,10 @@ Both pages reuse a single template each and share the header and footer partials
 
 ```text
 webapp09/
-├── data/                       Sample images copied to uploads/ on first start
+├── data/                       Sample data and images copied to uploads/ on first start
 ├── public/
 │   ├── css/Style.css
-│   └── images/                 Static images (favicon, fallback image)
+│   └── images/                 Static and fallback sample images
 ├── src/
 │   ├── app.js
 │   ├── config/catalog.js

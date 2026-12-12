@@ -24,15 +24,11 @@
                 <a href="/" class="btn btn-secondary">Back to Catalog</a>
                 <a href="/computer/{{computer._id}}/edit" class="btn btn-primary">Edit Computer</a>
 
-                <!-- Delete is a POST form to avoid deleting data with a simple link -->
-                <form action="/computer/{{computer._id}}/delete" method="post">
-                    <button type="submit" class="btn btn-danger">Delete Computer</button>
-                </form>
+                <!-- Delete: opens the confirmation dialog below (the deletion itself is in delete_computer.js) -->
+                <button type="button" class="btn btn-danger" data-bs-toggle="modal" data-bs-target="#delete-modal">Delete Computer</button>
             </div>
         </div>
     </div>
-
-     </div>
 
     {{> components_list}}
 
@@ -48,5 +44,31 @@
         </div>
     </section>
 </main>
+
+<!-- Confirmation dialog to delete the PC build. The errors of the server are shown inside it -->
+<div class="modal fade" id="delete-modal" tabindex="-1" aria-labelledby="delete-modal-title" aria-hidden="true">
+    <div class="modal-dialog">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h5 class="modal-title" id="delete-modal-title">Delete PC build</h5>
+                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
+            </div>
+            <div class="modal-body">
+                <p class="mb-0">This PC build and all its components will be deleted. This cannot be undone.</p>
+                <div id="delete-errors" class="alert alert-danger mt-3 mb-0 d-none" role="alert">
+                    <p class="fw-bold mb-1">The PC build could not be deleted</p>
+                    <ul class="mb-0"></ul>
+                </div>
+            </div>
+            <div class="modal-footer">
+                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Cancel</button>
+                <button type="button" id="confirm-delete" class="btn btn-danger"
+                        data-delete-url="/computer/{{computer._id}}/delete">Delete</button>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script type="module" src="/js/delete_computer.js"></script>
 
 {{> footer}}
