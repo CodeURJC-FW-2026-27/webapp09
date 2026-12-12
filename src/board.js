@@ -89,6 +89,12 @@ export async function updateComputer(id, fields) {
     return await computers.updateOne({ _id: new ObjectId(id) }, { $set: fields });
 }
 
+// Removes the image field of a PC build
+export async function removeComputerImage(id) {
+
+    return await computers.updateOne({ _id: new ObjectId(id) }, { $unset: { imageFilename: '' } });
+}
+
 // ---------- Components (secondary entity). Each component is linked to a PC build by "computerId" ----------
 
 export async function addComponent(component) {

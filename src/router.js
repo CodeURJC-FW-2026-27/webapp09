@@ -171,10 +171,14 @@ async function saveComputer(req, res) {
         return sendErrors(res, ['PC build does not exist.'], 404);
     }
 
-    // If a new image is uploaded, replace the previous one; otherwise, keep the current image
+    // A new image replaces the previous one. Without a new image, the current one is kept
+    // unless the user asked to remove it
     if (req.file) {
         fields.imageFilename = req.file.filename;
         await removeUpload(oldComputer.imageFilename);
+    } else if (req.body.removeImage === 'true') {
+        await removeUpload(oldComputer.imageFilename);
+        await board.removeComputerImage(id);
     }
 
     await board.updateComputer(id, fields);
