@@ -366,6 +366,15 @@ const MAX_COMPONENT_DESCRIPTION = 1000;
 const MAX_COMPONENT_MODEL = 100;
 const MAX_COMPONENT_PRICE = 5000;
 
+// Returns an error message if the type is already used by another component of the PC build ('' if it is free)
+async function typeTakenMessage(computerId, type, currentId) {
+
+    const existing = await board.getComponentByType(computerId, type);
+    const taken = existing && existing._id.toString() !== currentId;
+
+    return taken ? 'This PC build already has a component of this type.' : '';
+}
+
 // Checks the component data and returns a list of errors (empty if everything is fine)
 async function validateComponent(data, computerId, currentId = null) {
 
@@ -379,9 +388,9 @@ async function validateComponent(data, computerId, currentId = null) {
         errors.push('Component type is invalid.');
     } else {
         // The type cannot match another component of the same PC build
-        const existing = await board.getComponentByType(computerId, type);
-        if (existing && existing._id.toString() !== currentId) {
-            errors.push('This PC build already has a component of this type.');
+        const takenMessage = await typeTakenMessage(computerId, type, currentId);
+        if (takenMessage) {
+            errors.push(takenMessage);
         }
     }
 
@@ -401,6 +410,18 @@ async function validateComponent(data, computerId, currentId = null) {
 
     return errors;
 }
+
+// Tells the client if a component type is available in the PC build (used by the AJAX validation of the form)
+router.get('/computer/:id/component/check-type', async (req, res) => {
+
+    const type = typeof req.query.type === 'string' ? req.query.type.trim() : '';
+    const componentId = typeof req.query.componentId === 'string' && req.query.componentId
+        ? req.query.componentId : null;
+
+    const message = type ? await typeTakenMessage(req.params.id, type, componentId) : '';
+
+    res.json({ valid: message === '', message });
+});
 
 // Sends a view rendered on the server as HTML inside a JSON answer (used by the AJAX requests)
 function sendRenderedView(res, view, data) {

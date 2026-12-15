@@ -1,13 +1,57 @@
 import { setBusy, showErrorModal } from '/js/ui.js';
+import { showFieldError, validateField, validateForm, clearValidation } from '/js/form_validation.js';
+
+// Limits of the component form (the same as in the server)
+const MIN_DESCRIPTION = 10;
+const MAX_DESCRIPTION = 1000;
+const MAX_MODEL = 100;
+const MAX_PRICE = 5000;
 
 const form = document.querySelector('#add-component form');
 const list = document.getElementById('components-list');
 const emptyMessage = document.getElementById('no-components');
 
+// Validation rule of each field of the form (the key is the name of the field)
+const componentValidators = {
+
+    type(value) {
+        return value ? '' : 'Type is required.';
+    },
+
+    model(value) {
+        const model = value.trim();
+
+        if (!model) return 'Model is required.';
+        if (model.length > MAX_MODEL) return `Model cannot be longer than ${MAX_MODEL} characters.`;
+        return '';
+    },
+
+    price(value) {
+        const price = Number(value);
+
+        if (!value.trim() || !Number.isFinite(price) || price < 0 || price > MAX_PRICE) {
+            return `Price must be a number between 0 and ${MAX_PRICE}.`;
+        }
+        return '';
+    },
+
+    description(value) {
+        const length = value.trim().length;
+
+        if (length < MIN_DESCRIPTION || length > MAX_DESCRIPTION) {
+            return `Description must be between ${MIN_DESCRIPTION} and ${MAX_DESCRIPTION} characters.`;
+        }
+        return '';
+    }
+};
+
 form.addEventListener('submit', createComponent);
+form.addEventListener('input', validateWhileEditing);
 list.addEventListener('submit', deleteComponent);
 list.addEventListener('submit', saveEditedComponent);
+list.addEventListener('input', validateWhileEditing);
 list.addEventListener('click', handleListClick);
+
 
 // Sends a request to the server. Returns the JSON answer, or null after showing the errors in a dialog
 async function sendRequest(url, options, errorTitle) {
@@ -27,25 +71,81 @@ async function sendRequest(url, options, errorTitle) {
 }
 
 
-// Creates the component in the server (AJAX) and adds its card to the list without reloading the page
+// Asks the server if the selected type is free in the PC build. Returns true only if it is available
+async function checkTypeAvailability(componentForm) {
+
+    const typeField = componentForm.elements['type'];
+    const type = typeField.value;
+
+    if (componentValidators.type(type) !== '') {
+        return false;
+    }
+
+    const params = new URLSearchParams({ type, componentId: componentForm.dataset.componentId });
+    const response = await fetch(`${componentForm.dataset.checkUrl}?${params}`);
+    const result = await response.json();
+
+    // Ignore the answer if the user has changed the type while waiting for the server
+    if (typeField.value !== type) {
+        return false;
+    }
+
+    showFieldError(typeField, result.message);
+
+    return result.valid;
+}
+
+
+// Validates a field while the user is editing it (the type is also checked in the server)
+function validateWhileEditing(event) {
+
+    const field = event.target;
+
+    if (!Object.hasOwn(componentValidators, field.name)) return;
+
+    validateField(field, componentValidators);
+
+    if (field.name === 'type') {
+        checkTypeAvailability(field.form);
+    }
+}
+
+
+// Validates the form and sends it to the server (AJAX).
+// Returns the answer, or null if the form is not valid or the server returned an error
+async function submitComponentForm(componentForm) {
+
+    const valid = validateForm(componentForm, componentValidators);
+    const available = await checkTypeAvailability(componentForm);
+
+    if (!valid || !available) return null;
+
+    const button = componentForm.querySelector('button[type="submit"]');
+    setBusy(button, true);
+
+    const result = await sendRequest(componentForm.action,
+        { method: 'POST', body: new FormData(componentForm) }, 'The component could not be saved');
+
+    setBusy(button, false);
+
+    return result;
+}
+
+
+// Creates the component in the server and adds its card to the list without reloading the page
 async function createComponent(event) {
 
     // The form is sent in the background, not by the browser
     event.preventDefault();
 
-    const button = form.querySelector('button[type="submit"]');
-    setBusy(button, true);
+    const result = await submitComponentForm(form);
 
-    const result = await sendRequest(form.action, { method: 'POST', body: new FormData(form) },
-        'The component could not be saved');
+    if (!result) return;
 
-    setBusy(button, false);
-
-    if (result) {
-        list.insertAdjacentHTML('beforeend', result.html);
-        emptyMessage.classList.add('d-none');
-        form.reset();
-    }
+    list.insertAdjacentHTML('beforeend', result.html);
+    emptyMessage.classList.add('d-none');
+    form.reset();
+    clearValidation(form);
 }
 
 
@@ -72,6 +172,8 @@ async function deleteComponent(event) {
     deleteForm.closest('.col').remove();
     emptyMessage.classList.toggle('d-none', list.children.length > 0);
 }
+
+
 // Handles the Edit button of the cards and the Cancel button of the edit forms
 function handleListClick(event) {
 
@@ -119,7 +221,7 @@ function closeEditForm(editBox) {
 }
 
 
-// Saves the edited component in the server (AJAX) and replaces the form with the updated card
+// Saves the edited component in the server and replaces the form with the updated card
 async function saveEditedComponent(event) {
 
     // Only the forms of the edit boxes are handled here
@@ -128,13 +230,7 @@ async function saveEditedComponent(event) {
 
     event.preventDefault();
 
-    const button = editForm.querySelector('button[type="submit"]');
-    setBusy(button, true);
-
-    const result = await sendRequest(editForm.action, { method: 'POST', body: new FormData(editForm) },
-        'The component could not be saved');
-
-    setBusy(button, false);
+    const result = await submitComponentForm(editForm);
 
     if (!result) return;
 
