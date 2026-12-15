@@ -397,14 +397,22 @@ async function validateComponent(data, computerId, currentId = null) {
     return errors;
 }
 
+// Sends the card of a saved component as HTML, rendered with the same partial used by the page
+function sendComponentCard(res, computer, component) {
+
+    res.render('component_card', { ...component, computer }, (error, html) => {
+        if (error) {
+            return sendErrors(res, ['The component card could not be created.'], 500);
+        }
+        res.json({ valid: true, html });
+    });
+}
+
 // Saves a component: serves both for creating (without componentId) and editing (with componentId)
 async function saveComponent(req, res) {
 
     const { id: computerId, componentId } = req.params;
     const isEdit = Boolean(componentId);
-    const detailUrl = `/computer/${computerId}`;
-    // The form for creating is in the PC build detail page; the one for editing is on its own page
-    const formUrl = isEdit ? `${detailUrl}/component/${componentId}/edit` : detailUrl;
 
     const computer = await board.getComputer(computerId);
     const oldComponent = isEdit ? await board.getComponent(componentId) : null;
@@ -412,14 +420,14 @@ async function saveComponent(req, res) {
     // The PC build must exist and, when editing, the component must belong to that PC build
     if (!computer || (isEdit && oldComponent?.computerId.toString() !== computerId)) {
         await removeUpload(req.file?.filename);
-        return showError(res, ['PC build or component does not exist.'], '/', 'Go to homepage');
+        return sendErrors(res, ['PC build or component does not exist.'], 404);
     }
 
     const errors = await validateComponent(req.body, computerId, componentId);
 
     if (errors.length > 0) {
         await removeUpload(req.file?.filename);
-        return showError(res, errors, formUrl, 'Back to form');
+        return sendErrors(res, errors);
     }
 
     const fields = {
@@ -441,13 +449,12 @@ async function saveComponent(req, res) {
             await removeUpload(oldComponent.imageFilename);
         }
 
-        return showMessage(res, 'Component updated', 'The component was updated successfully.',
-            detailUrl, 'Back to PC build');
+        return sendComponentCard(res, computer, { ...oldComponent, ...fields });
     }
 
-    await board.addComponent({ ...fields, computerId: computer._id });
+    const result = await board.addComponent({ ...fields, computerId: computer._id });
 
-    showMessage(res, 'Component created', 'The component was created successfully.', detailUrl, 'Back to PC build');
+    sendComponentCard(res, computer, { ...fields, _id: result.insertedId });
 }
 
 // Create a new component for the PC build
