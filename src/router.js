@@ -353,7 +353,12 @@ function componentFormData(action, component, cancelUrl) {
 
     const types = COMPONENT_TYPES.map(name => ({ name, selected: name === component.type }));
 
-    return { action, component, types, cancelUrl, isEdit: Boolean(component._id) };
+        // idSuffix keeps the field ids unique when there is more than one form in the page
+    return {
+        action, component, types, cancelUrl,
+        isEdit: Boolean(component._id),
+        idSuffix: String(component._id ?? 'new')
+    };
 }
 
 const MIN_COMPONENT_DESCRIPTION = 10;
@@ -397,12 +402,12 @@ async function validateComponent(data, computerId, currentId = null) {
     return errors;
 }
 
-// Sends the card of a saved component as HTML, rendered with the same partial used by the page
-function sendComponentCard(res, computer, component) {
+// Sends a view rendered on the server as HTML inside a JSON answer (used by the AJAX requests)
+function sendRenderedView(res, view, data) {
 
-    res.render('component_card', { ...component, computer }, (error, html) => {
+    res.render(view, data, (error, html) => {
         if (error) {
-            return sendErrors(res, ['The component card could not be created.'], 500);
+            return sendErrors(res, ['The page could not be created.'], 500);
         }
         res.json({ valid: true, html });
     });
@@ -449,12 +454,12 @@ async function saveComponent(req, res) {
             await removeUpload(oldComponent.imageFilename);
         }
 
-        return sendComponentCard(res, computer, { ...oldComponent, ...fields });
+            return sendRenderedView(res, 'component_card', { ...oldComponent, ...fields, computer });
     }
 
     const result = await board.addComponent({ ...fields, computerId: computer._id });
 
-    sendComponentCard(res, computer, { ...fields, _id: result.insertedId });
+    sendRenderedView(res, 'component_card', { ...fields, _id: result.insertedId, computer });
 }
 
 // Create a new component for the PC build
@@ -476,20 +481,19 @@ router.post('/computer/:id/component/:componentId/delete', async (req, res) => {
     res.json({ valid: true });
 });
 
-// Edit form, filled with the current values of the component
+// Edit form, filled with the current values of the component (the page loads it with AJAX)
 router.get('/computer/:id/component/:componentId/edit', async (req, res) => {
 
     const component = await board.getComponent(req.params.componentId);
 
     if (!component || component.computerId.toString() !== req.params.id) {
-        return showError(res, ['Component does not exist.'], '/', 'Go to homepage');
+        return sendErrors(res, ['Component does not exist.'], 404);
     }
 
     const detailUrl = `/computer/${req.params.id}`;
 
-    res.render('edit_component', {
-        componentForm: componentFormData(`${detailUrl}/component/${component._id}/edit`, component, detailUrl)
-    });
+    sendRenderedView(res, 'Component_form',
+        componentFormData(`${detailUrl}/component/${component._id}/edit`, component, detailUrl));
 });
 
 // Save the edited component

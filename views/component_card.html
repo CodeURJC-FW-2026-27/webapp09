@@ -13,7 +13,8 @@
             <p class="card-text">{{description}}</p>
 
             <div class="d-flex gap-2">
-                <a href="/computer/{{computer._id}}/component/{{_id}}/edit" class="btn btn-primary btn-sm">Edit</a>
+                <button type="button" class="btn btn-primary btn-sm edit-component"
+                        data-edit-url="/computer/{{computer._id}}/component/{{_id}}/edit">Edit</button>
 
                 <form class="delete-component" action="/computer/{{computer._id}}/component/{{_id}}/delete" method="post">
                     <button type="submit" class="btn btn-danger btn-sm">Delete</button>

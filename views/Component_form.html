@@ -1,8 +1,8 @@
 <form class="row g-3" action="{{action}}" method="post" enctype="multipart/form-data">
 
     <div class="col-md-4">
-        <label class="form-label" for="type">Type</label>
-        <select class="form-select" id="type" name="type" required>
+        <label class="form-label" for="type-{{idSuffix}}">Type</label>
+        <select class="form-select" id="type-{{idSuffix}}" name="type" required>
             <option value="" disabled {{^component.type}}selected{{/component.type}}>Select type</option>
             {{#types}}
             {{#selected}}
@@ -16,24 +16,24 @@
     </div>
 
     <div class="col-md-4">
-        <label class="form-label" for="model">Model</label>
-        <input class="form-control" type="text" id="model" name="model" value="{{component.model}}" required>
+        <label class="form-label" for="model-{{idSuffix}}">Model</label>
+        <input class="form-control" type="text" id="model-{{idSuffix}}" name="model" value="{{component.model}}" required>
     </div>
 
     <div class="col-md-4">
-        <label class="form-label" for="price">Price (€)</label>
-        <input class="form-control" type="number" id="price" name="price" value="{{component.price}}"
+        <label class="form-label" for="price-{{idSuffix}}">Price (€)</label>
+        <input class="form-control" type="number" id="price-{{idSuffix}}" name="price" value="{{component.price}}"
                min="0" max="5000" step="0.01" required>
     </div>
 
     <div class="col-12">
-        <label class="form-label" for="description">Description (10-1000 characters)</label>
-        <textarea class="form-control" id="description" name="description" rows="3"
+        <label class="form-label" for="description-{{idSuffix}}">Description (10-1000 characters)</label>
+        <textarea class="form-control" id="description-{{idSuffix}}" name="description" rows="3"
                   minlength="10" maxlength="1000" required>{{component.description}}</textarea>
     </div>
 
     <div class="col-12">
-        <label class="form-label" for="image">Image</label>
+        <label class="form-label" for="image-{{idSuffix}}">Image</label>
 
         {{#component.imageFilename}}
         <div class="mb-2">
@@ -43,11 +43,11 @@
         </div>
         {{/component.imageFilename}}
 
-        <input class="form-control" type="file" id="image" name="image" accept="image/*">
+        <input class="form-control" type="file" id="image-{{idSuffix}}" name="image" accept="image/*">
     </div>
 
     <div class="col-12">
         <button type="submit" class="btn btn-outline-dark">Save</button>
-        <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
+        <a href="{{cancelUrl}}" class="btn btn-outline-secondary cancel-component">Cancel</a>
     </div>
 </form>
