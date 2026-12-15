@@ -462,11 +462,10 @@ router.post('/computer/:id/component/new', upload.single('image'), saveComponent
 
 router.post('/computer/:id/component/:componentId/delete', async (req, res) => {
 
-    const detailUrl = `/computer/${req.params.id}`;
     const component = await board.getComponent(req.params.componentId);
 
     if (!component || component.computerId.toString() !== req.params.id) {
-        return showError(res, ['Component does not exist.'], detailUrl, 'Back to PC build');
+        return sendErrors(res, ['Component does not exist.'], 404);
     }
 
     await board.deleteComponent(req.params.componentId);
@@ -474,7 +473,7 @@ router.post('/computer/:id/component/:componentId/delete', async (req, res) => {
     // If the component had an image, we also delete the file from uploads
     await removeUpload(component.imageFilename);
 
-    showMessage(res, 'Component deleted', 'The component was deleted successfully.', detailUrl, 'Back to PC build');
+    res.json({ valid: true });
 });
 
 // Edit form, filled with the current values of the component

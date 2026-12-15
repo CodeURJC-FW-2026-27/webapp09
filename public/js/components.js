@@ -5,10 +5,11 @@ const list = document.getElementById('components-list');
 const emptyMessage = document.getElementById('no-components');
 
 form.addEventListener('submit', createComponent);
+list.addEventListener('submit', deleteComponent);
 
 
 // Sends a request to the server. Returns the JSON answer, or null after showing the errors in a dialog
-async function sendRequest(url, options) {
+async function sendRequest(url, options, errorTitle) {
 
     try {
         const response = await fetch(url, options);
@@ -16,10 +17,10 @@ async function sendRequest(url, options) {
         if (response.ok) {
             return await response.json();
         }
-        showErrorModal(await readErrors(response), 'The component could not be saved');
+        showErrorModal(await readErrors(response), errorTitle);
 
     } catch (error) {
-        showErrorModal(['The server could not be reached. Please try again.']);
+        showErrorModal(['The server could not be reached. Please try again.'], errorTitle);
     }
     return null;
 }
@@ -34,7 +35,8 @@ async function createComponent(event) {
     const button = form.querySelector('button[type="submit"]');
     setBusy(button, true);
 
-    const result = await sendRequest(form.action, { method: 'POST', body: new FormData(form) });
+    const result = await sendRequest(form.action, { method: 'POST', body: new FormData(form) },
+        'The component could not be saved');
 
     setBusy(button, false);
 
@@ -43,4 +45,29 @@ async function createComponent(event) {
         emptyMessage.classList.add('d-none');
         form.reset();
     }
+}
+
+
+// Deletes a component in the server (AJAX) and removes its card from the list without reloading the page
+async function deleteComponent(event) {
+
+    // Only the delete forms of the cards are handled here
+    const deleteForm = event.target.closest('.delete-component');
+    if (!deleteForm) return;
+
+    event.preventDefault();
+
+    const button = deleteForm.querySelector('button');
+    setBusy(button, true);
+
+    const result = await sendRequest(deleteForm.action, { method: 'POST' },
+        'The component could not be deleted');
+
+    if (!result) {
+        setBusy(button, false);
+        return;
+    }
+
+    deleteForm.closest('.col').remove();
+    emptyMessage.classList.toggle('d-none', list.children.length > 0);
 }
