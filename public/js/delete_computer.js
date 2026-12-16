@@ -1,54 +1,61 @@
-import { setBusy, readErrors } from '/js/ui.js';
 
-// The confirmation dialog is in show_computer.html: this script runs when the user presses "Delete" in it
+// Import the function that displays the loading spinner.
+import { setBusy } from '/js/ui.js';
+
+// Get the elements from the HTML document
 const deleteModal = document.getElementById('delete-modal');
 const confirmButton = document.getElementById('confirm-delete');
 const errorBox = document.getElementById('delete-errors');
 
+// Register the events
 confirmButton.addEventListener('click', deleteComputer);
 deleteModal.addEventListener('hidden.bs.modal', hideErrors);
 
 
-// Deletes the PC build in the server (AJAX) and goes to the main page if everything went well
+// Deletes the computer from the server
 async function deleteComputer() {
 
     hideErrors();
     setBusy(confirmButton, true);
 
-    try {
-        const response = await fetch(confirmButton.dataset.deleteUrl, { method: 'POST' });
+    const response = await fetch(confirmButton.dataset.deleteUrl, {
+        method: 'POST'
+    });
 
-        if (response.ok) {
-            // Success: the spinner stays visible until the browser leaves the page
-            location.href = '/';
-            return;
-        }
+    // Check whether the request was successful
+    if (response.ok) {
 
-        showErrors(await readErrors(response));
-
-    } catch (error) {
-        showErrors(['The server could not be reached. Please try again.']);
+        // Redirect to the main page
+        location.href = '/';
+        return;
     }
+
+    // Show an error if the server returned an unsuccessful response
+    showErrors(['The computer could not be deleted. Please try again.']);
 }
 
 
-// Shows the errors inside the dialog (it can be closed) and enables the button again
+// Shows the errors inside the dialog
 function showErrors(errors) {
 
     const list = errorBox.querySelector('ul');
     list.innerHTML = '';
 
     for (const error of errors) {
+
         const item = document.createElement('li');
         item.textContent = error;
+
         list.appendChild(item);
     }
 
     errorBox.classList.remove('d-none');
+
     setBusy(confirmButton, false);
 }
 
 
+// Hides the error messages
 function hideErrors() {
 
     errorBox.classList.add('d-none');

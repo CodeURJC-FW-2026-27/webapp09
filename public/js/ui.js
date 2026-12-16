@@ -118,22 +118,3 @@ export function setBusy(button, busy) {
     button.disabled = busy;
 
 }
-
-
-// Returns the errors of a failed response or a generic message
-export async function readErrors(response) {
-
-    try {
-        const body = await response.json();
-
-        if (Array.isArray(body.errors) && body.errors.length > 0) {
-            return body.errors;
-        }
-
-    } catch {
-        // The response was not JSON: use the generic message
-    }
-
-    return ['Unexpected server error. Please try again.'];
-
-}

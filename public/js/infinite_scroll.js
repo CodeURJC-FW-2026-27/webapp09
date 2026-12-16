@@ -1,12 +1,11 @@
-// Fetch and append another page when the sentinel nears the viewport.
+
+// Fetch and append another page when the sentinel is visible.
 
 const FIRST_LOADED_PAGE = 1;
-// Start loading a bit before the user reaches the end of the page
 const PRELOAD_MARGIN = '0px';
 
 const sentinel = document.getElementById('scroll-sentinel');
 
-// The sentinel only exists when the server has more pages than the one already rendered
 if (sentinel) {
     startInfiniteScroll(sentinel);
 }
@@ -20,66 +19,94 @@ function startInfiniteScroll(sentinel) {
     let nextPage = FIRST_LOADED_PAGE + 1;
     let loading = false;
 
-    const observer = new IntersectionObserver(entries => {
-        if (entries.some(entry => entry.isIntersecting)) {
-            loadNextPage();
+    const observer = new IntersectionObserver(function(entries) {
+
+        for (const entry of entries) {
+            if (entry.isIntersecting) {
+                loadNextPage();
+            }
         }
+
     }, { rootMargin: PRELOAD_MARGIN });
 
-    // Search and category are kept: they are read from the URL of the main page
+
+    // Build the URL for the next page
     function buildPageUrl() {
 
         const params = new URLSearchParams(location.search);
         params.set('page', nextPage);
+
         return `/computers/page?${params}`;
     }
 
-    function showStatus({ isLoading, failed }) {
+
+    // Show or hide the loading and error messages
+    function showStatus(isLoading, failed) {
 
         spinner.classList.toggle('d-none', !isLoading);
         errorBox.classList.toggle('d-none', !failed);
     }
 
+
+    // Load the next page
     async function loadNextPage() {
 
-        // Avoid asking for two pages at the same time
-        if (loading) return;
-        loading = true;
-        showStatus({ isLoading: true, failed: false });
-
-        try {
-            const response = await fetch(buildPageUrl());
-            if (!response.ok) throw new Error(`Unexpected status ${response.status}`);
-
-            grid.insertAdjacentHTML('beforeend', await response.text());
-            nextPage++;
-
-            if (response.headers.get('X-Has-More') !== 'true') {
-                // No more results: stop asking
-                observer.disconnect();
-                sentinel.remove();
-                return;
-            }
-            showStatus({ isLoading: false, failed: false });
-        } catch (error) {
-            // Stop observing so a failing server is not asked again and again; the user can retry
-            observer.unobserve(sentinel);
-            showStatus({ isLoading: false, failed: true });
-        } finally {
-            loading = false;
+        if (loading) {
+            return;
         }
 
-        // If the sentinel is still visible (tall screens) observe it again to load another page
-        if (sentinel.isConnected && errorBox.classList.contains('d-none')) {
+        loading = true;
+        showStatus(true, false);
+
+        const response = await fetch(buildPageUrl());
+
+        // Check whether the request was successful
+        if (!response.ok) {
+
+            loading = false;
+            showStatus(false, true);
+
+            observer.unobserve(sentinel);
+            return;
+        }
+
+        // Get the HTML returned by the server
+        const pageContent = await response.text();
+
+        // Add the new computers to the grid
+        grid.insertAdjacentHTML('beforeend', pageContent);
+
+        nextPage++;
+
+        // Check whether there are more pages
+        if (response.headers.get('X-Has-More') !== 'true') {
+
+            observer.disconnect();
+            sentinel.remove();
+
+            loading = false;
+            return;
+        }
+
+        showStatus(false, false);
+        loading = false;
+
+        // Observe the sentinel again
+        if (sentinel.isConnected) {
             observer.unobserve(sentinel);
             observer.observe(sentinel);
         }
     }
 
-    errorBox.querySelector('button').addEventListener('click', () => {
-        showStatus({ isLoading: false, failed: false });
+
+    // Allow the user to retry after an HTTP error
+    errorBox.querySelector('button').addEventListener('click', function() {
+
+        showStatus(false, false);
         observer.observe(sentinel);
+
     });
+
 
     observer.observe(sentinel);
 }
