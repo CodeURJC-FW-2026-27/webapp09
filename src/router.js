@@ -463,7 +463,10 @@ async function saveComponent(req, res) {
         description: req.body.description.trim()
     };
 
-    // If a new image is uploaded, it replaces the previous one; otherwise, the current image is kept
+        // If a new image is uploaded, it replaces the previous one; otherwise, the current image is kept
+    // (unless the user asked to remove it while editing)
+    const removeImage = isEdit && !req.file && req.body.removeImage === 'true';
+
     if (req.file) {
         fields.imageFilename = req.file.filename;
     }
@@ -471,11 +474,18 @@ async function saveComponent(req, res) {
     if (isEdit) {
         await board.updateComponent(componentId, fields);
 
-        if (req.file) {
+        if (req.file || removeImage) {
             await removeUpload(oldComponent.imageFilename);
         }
 
-            return sendRenderedView(res, 'component_card', { ...oldComponent, ...fields, computer });
+        const updatedComponent = { ...oldComponent, ...fields };
+
+        if (removeImage) {
+            await board.removeComponentImage(componentId);
+            delete updatedComponent.imageFilename;
+        }
+
+        return sendRenderedView(res, 'component_card', { ...updatedComponent, computer });
     }
 
     const result = await board.addComponent({ ...fields, computerId: computer._id });

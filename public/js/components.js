@@ -1,5 +1,6 @@
 import { setBusy, showErrorModal } from '/js/ui.js';
 import { showFieldError, validateField, validateForm, clearValidation } from '/js/form_validation.js';
+import { setupImageFields, resetImageField } from '/js/image_field.js';
 
 // Limits of the component form (the same as in the server)
 const MIN_DESCRIPTION = 10;
@@ -51,6 +52,8 @@ list.addEventListener('submit', deleteComponent);
 list.addEventListener('submit', saveEditedComponent);
 list.addEventListener('input', validateWhileEditing);
 list.addEventListener('click', handleListClick);
+setupImageFields(form);
+setupImageFields(list);
 
 
 // Sends a request to the server. Returns the JSON answer, or null after showing the errors in a dialog
@@ -146,6 +149,7 @@ async function createComponent(event) {
     emptyMessage.classList.add('d-none');
     form.reset();
     clearValidation(form);
+        resetImageField(form);
 }
 
 

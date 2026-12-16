@@ -37,18 +37,28 @@
         <div class="invalid-feedback"></div>
     </div>
 
-    <div class="col-12">
+       <div class="col-12">
         <label class="form-label" for="image-{{idSuffix}}">Image</label>
 
+        <div class="image-field border rounded p-3 text-center">
+            <p class="mb-2">Drag an image here or choose a file</p>
+            <input class="form-control" type="file" id="image-{{idSuffix}}" name="image" accept="image/*">
+
+            <img class="image-preview img-fluid rounded border mt-3 d-none" alt="Selected image preview"
+                 style="max-height: 200px; object-fit: contain;">
+            <button type="button" class="remove-image btn btn-outline-danger btn-sm mt-2 d-none">Remove image</button>
+        </div>
+
         {{#component.imageFilename}}
-        <div class="mb-2">
+        <div class="current-image mt-3">
             <img class="img-thumbnail" style="max-height: 150px;"
                  src="{{cancelUrl}}/component/{{component._id}}/image" alt="{{component.model}}">
-            <p class="form-text mb-0">Current image. If you do not choose another one, it will be kept.</p>
+            <p class="form-text mb-1">Current image. If you do not choose another one, it will be kept.</p>
+            <button type="button" class="remove-current-image btn btn-outline-danger btn-sm">Remove current image</button>
         </div>
         {{/component.imageFilename}}
 
-        <input class="form-control" type="file" id="image-{{idSuffix}}" name="image" accept="image/*">
+        <input type="hidden" name="removeImage" value="false">
     </div>
 
     <div class="col-12">
