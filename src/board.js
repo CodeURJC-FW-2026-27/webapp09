@@ -129,7 +129,11 @@ export async function updateComponent(id, fields) {
 
     return await components.updateOne({ _id: new ObjectId(id) }, { $set: fields });
 }
+// Removes the image of a component (the file must be deleted by the caller)
+export async function removeComponentImage(id) {
 
+    return await components.updateOne({ _id: new ObjectId(id) }, { $unset: { imageFilename: '' } });
+}
 export async function deleteComponents() {
 
     return await components.deleteMany();
