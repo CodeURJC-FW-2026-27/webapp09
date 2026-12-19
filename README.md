@@ -2,9 +2,9 @@
 
 **Web Fundamentals · 2nd year, Software Engineering · Academic year 2026–2027**
 
-PC Parts Catalog is a server-side web application to browse and manage computer builds and the hardware components that make them up. Users can search computers by name, filter them by category, browse a paginated catalog, and create, edit and delete both computers and components, including their images.
+PC Parts Catalog is a web application to browse and manage computer builds and the hardware components that make them up. Users can search computers by name, filter them by category, browse the catalog with infinite scroll, and create, edit and delete both computers and components, including their images.
 
-Built with **Node.js**, **Express**, **Mustache** templates, **Bootstrap 5** and **MongoDB**.
+Built with **Node.js**, **Express**, **Mustache** templates, **Bootstrap 5**, **MongoDB** and client-side **JavaScript** (AJAX with `fetch`).
 
 ## Table of contents
 
@@ -13,17 +13,20 @@ Built with **Node.js**, **Express**, **Mustache** templates, **Bootstrap 5** and
 3. [Practice 1 — HTML and CSS layout](#practice-1--html-and-css-layout)
 4. [Practice 2 — Node.js and MongoDB](#practice-2--nodejs-and-mongodb)
    - [Execution instructions](#execution-instructions)
-   - [Configuration](#configuration)
    - [Sample data and images](#sample-data-and-images)
    - [Application screenshots](#application-screenshots)
-   - [Routes](#routes)
-   - [Validation rules](#validation-rules)
-   - [Error and confirmation pages](#error-and-confirmation-pages)
-   - [Project structure and file descriptions](#project-structure-and-file-descriptions)
-   - [Demo script](#demo-script)
    - [Demo video](#demo-video)
    - [Team participation](#team-participation)
-5. [License](#license)
+5. [Practice 3 — User experience with JavaScript](#practice-3--user-experience-with-javascript)
+   - [Execution instructions](#execution-instructions-1)
+   - [User experience improvements](#user-experience-improvements)
+   - [Routes](#routes)
+   - [Validation rules](#validation-rules)
+   - [Project structure and file descriptions](#project-structure-and-file-descriptions)
+   - [Demo script](#demo-script)
+   - [Demo video](#demo-video-1)
+   - [Team participation](#team-participation-1)
+6. [License](#license)
 
 ## Team
 
@@ -45,44 +48,39 @@ The application manages two entities stored in MongoDB.
 
 | Attribute | Description |
 | --- | --- |
-| `name` | Name of the computer. Unique, starts with an uppercase letter |
-| `brand` | Manufacturer |
-| `type` | Category: `High-End Computer`, `Modern Computer` or `Low-End Computer` |
-| `description` | Description of the computer (10 to 2000 characters) |
-| `price` | Price in euros |
-| `releaseDate` | Release date |
+| `name` | Name of the computer. Unique (case-insensitive) and starts with an uppercase letter |
+| `company` | Manufacturer |
+| `category` | `High End`, `Modern Computer` or `Low End` |
+| `date` | Release date |
+| `price` | Price in euros (0 to 10000) |
 | `used` | Whether the computer is second-hand |
-| `image` | Image of the computer (uploaded from the browser) |
+| `description` | Description of the computer (20 to 500 characters) |
+| `imageFilename` | Image of the computer (uploaded from the browser, optional) |
 
 **Component** (secondary entity) is a hardware part that belongs to one computer.
 
 | Attribute | Description |
 | --- | --- |
-| `name` | Name of the component. Unique within its computer, starts with an uppercase letter |
-| `brand` | Manufacturer |
-| `type` | Category: `CPU`, `GPU`, `Motherboard`, `RAM`, `Storage`, `PSU`, `Case` or `Cooling System` |
-| `description` | Description of the component (10 to 2000 characters) |
-| `price` | Price in euros |
-| `image` | Image of the component |
+| `type` | `CPU`, `GPU`, `Motherboard`, `RAM`, `Storage`, `Power supply`, `Case` or `Cooler`. A computer cannot have two components of the same type |
+| `model` | Model name (up to 100 characters) |
+| `price` | Price in euros (0 to 5000) |
+| `description` | Description of the component (10 to 1000 characters) |
+| `imageFilename` | Image of the component (uploaded from the browser, optional) |
 | `computerId` | Reference to the computer it belongs to |
 
-Each computer can have many components (**one-to-many**). Deleting a computer also deletes its components.
-
-```text
-Apex Gaming Tower
-├── CPU          → Ryzen Gaming Processor
-└── GPU          → GeForce Gaming Graphics
-```
+Each computer can have many components (**one-to-many**). Deleting a computer also deletes its components and their images.
 
 ### Images
 
-Both computers and components have an image. Images are uploaded from the browser (PNG, JPEG or WebP, up to 5 MB), stored in the `uploads/` folder and shown in the catalog and in the detail pages. When an item is edited without selecting a new image, its previous image is kept.
+Both computers and components can have an image. Images are uploaded from the browser, stored in the `uploads/` folder and served by the application. When an item is edited without selecting a new image, its previous image is kept; it can also be removed explicitly.
 
 ### Search and categorization
 
-- **Search:** a text box on the main page returns the computers whose name contains the typed text (case-insensitive).
-- **Categorization:** the computers can be filtered by type (High-End, Modern or Low-End). Search and filter can be combined and are preserved while paginating.
-- **Pagination:** the catalog shows 6 computers per page, with links to each page and to the previous and next pages.
+- **Search:** the text box of the navigation bar returns the computers whose name contains the typed text (case-insensitive).
+- **Categorization:** the buttons of the main page filter the computers by category. Search and category can be combined.
+- **Infinite scroll:** the catalog loads 6 computers at a time while the user scrolls down.
+
+Search, category and page size are applied in the database query, not in memory.
 
 ## Practice 1 — HTML and CSS layout
 
@@ -132,7 +130,77 @@ Static layout of the main page, the detail page and the new-element page, built 
 
 ## Practice 2 — Node.js and MongoDB
 
-The application is fully functional on the server side: data lives in MongoDB, images in `uploads/`, and pages are rendered with Mustache templates that share a common header and footer through partials.
+The application became fully functional on the server side: data lives in MongoDB, images in `uploads/`, and pages are rendered with Mustache templates that share a common header and footer through partials. Forms were sent with a regular page reload, and the results of the operations were shown in full confirmation and error pages.
+
+### Execution instructions
+
+See [Practice 3 — Execution instructions](#execution-instructions-1): the steps are the same.
+
+### Sample data and images
+
+When the application starts, it:
+
+1. Creates the `uploads/` folder if it does not exist.
+2. Copies each sample image from `data/uploads/` to `uploads/`, falling back to `public/images/` when it is not in `data/uploads/`.
+3. If the `computers` collection is empty, inserts the sample computers from `data/data.json` and their components from `data/ComponentsData.json`.
+
+If the database already contains computers, nothing is inserted. The sample data has 20 computers and 52 components. Since the catalog loads 6 computers at a time, it fills 4 pages.
+
+`uploads/` is not stored in Git, and neither is `node_modules/`. Both are listed in `.gitignore`.
+
+To start again from the sample data, stop the application, drop the `board` database (for example with `mongosh board --eval "db.dropDatabase()"`), delete the contents of `uploads/` and start the application again.
+
+### Application screenshots
+
+**Main page: search and category filter**
+
+![Main page: search bar, category filter and result counter](public/images/search-filter.png)
+
+![Main page: computer cards](public/images/catalog.png)
+
+**Computer detail page with its components**
+
+![Computer detail page with its components](public/images/computer-detail.png)
+
+**Create and edit forms**
+
+![Create computer form](public/images/computer-form.png)
+
+![Component form](public/images/component-form.png)
+
+**Confirmation pages (Practice 2 behavior)**
+
+![Confirmation after creating a computer](public/images/confirmation.png)
+
+![Confirmation after deleting a computer](public/images/deletion-confirmation.png)
+
+### Demo video
+
+[▶ Watch the Practice 2 demo on YouTube](https://youtu.be/Gp89TCgJCcU)
+
+### Team participation
+
+#### Pablo Montes Gilete
+
+- [`cbc5642`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/cbc5642) — "12 AM fixes": upgraded the path for computers and components.
+- [`7f09139`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/7f09139baa02075837b34adc252ccc563c1b1a46) — "Bootstrap and new UI"
+- [`9bc8cef`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/9bc8cef) — "feat: update seed data and implement image handling…"
+
+#### Yoel Alejandro Adán González
+
+- [`1c14ef3`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/1c14ef3aa6072f84e4a5e349d3ee757ac823bef3)
+- [`f7ea9d8`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/f7ea9d846ca9c9511c48b8a888aefb896a028ed2) — Update package-lock.json to add dotenv and update dependencies
+- [`797b536`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/797b536cafd63b57f122c57cc159c8cb46e7435c) — Update stylesheet and icon links for consistency across HTML files (Linux)
+
+#### Alvaro Pastrana Lopez
+
+- [`c575705`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/c575705) — "Cambios": integrated most of the new catalog structure, routes, database, tests, views, and migrations.
+- [`1c14ef3`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/1c14ef3aa6072f84e4a5e349d3ee757ac823bef3) — "Add initial project files…": added the main application logic, database connection, and initial server configuration.
+- [`797b536`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/797b536cafd63b57f122c57cc159c8cb46e7435c) — "Update stylesheet and icon links…": improved visual consistency by correctly linking stylesheets and icons across all pages.
+
+## Practice 3 — User experience with JavaScript
+
+The client side was improved with JavaScript so that the user does not have to leave the page to create, edit or delete elements, and so that errors are reported in a clear way. The browser talks to the server with AJAX (`fetch`), and the server answers with JSON (or with HTML fragments rendered with the same Mustache templates).
 
 ### Execution instructions
 
@@ -140,8 +208,8 @@ The application is fully functional on the server side: data lives in MongoDB, i
 
 | Tool | Version |
 | --- | --- |
-| [Node.js](https://nodejs.org/) | 22 or newer |
-| [MongoDB Community Server](https://www.mongodb.com/try/download/community) | 7.0 or newer, running on `localhost:27017` |
+| [Node.js](https://nodejs.org/) | 18 or newer |
+| [MongoDB Community Server](https://www.mongodb.com/try/download/community) | Running on `localhost:27017` |
 | [Git](https://git-scm.com/) | Any recent version |
 
 **1. Download the code**
@@ -157,7 +225,7 @@ cd webapp09
 npm install
 ```
 
-**3. Start MongoDB** in a separate terminal and leave it running.
+**3. Start MongoDB** in a separate terminal and leave it running (skip this step if MongoDB is already running as a service).
 
 Windows (PowerShell):
 
@@ -173,229 +241,188 @@ mkdir -p mongo-data
 mongod --dbpath ./mongo-data
 ```
 
-If MongoDB is already installed as a service, you can skip this step.
-
 **4. Start the application**
 
 ```sh
 npm start
 ```
 
-**5. Open the application** at <http://localhost:3001/computers>.
+During development, `npm run watch` restarts the server when a file changes (it uses `nodemon`).
 
-The console prints `MongoDB connected` when the database is reachable. If MongoDB is not running, the web server still starts and every catalog page shows an error page until MongoDB is available. Stop and start the application again after starting MongoDB.
+**5. Open the application** at <http://localhost:3000/>.
 
-### Configuration
+The server connects to `mongodb://localhost:27017` and uses the `board` database (collections `computers` and `components`). The console prints `Demo data loaded` the first time, when the database is empty.
 
-All settings are optional environment variables.
+### User experience improvements
 
-| Variable | Default | Description |
-| --- | --- | --- |
-| `PORT` | `3001` | HTTP port of the web server |
-| `MONGODB_URI` | `mongodb://127.0.0.1:27017/` | MongoDB connection string. The database is named `pc_parts_catalog` |
-| `PC_PARTS_UPLOAD_DIR` | `uploads/` in the project | Folder where uploaded images are stored |
+**Main page**
 
-Example (macOS or Linux):
+- **Infinite scroll** replaces the manual pagination. When the end of the grid becomes visible, the browser requests `/computers/page?page=N` and appends the returned cards. A spinner is shown while loading, and an error message with a *Retry* button is shown if the request fails. The current search and category are kept. The sample data has 4 pages.
 
-```sh
-PORT=8080 npm start
-```
+**New computer and edit computer pages**
 
-Example (Windows PowerShell):
+- **Validation in the browser**, with the errors shown below each field using the Bootstrap classes (`is-invalid`, `invalid-feedback`) instead of the native browser messages. The fields that HTML cannot validate (the name must start with an uppercase letter) are checked with JavaScript.
+- **Validation with AJAX:** while the user types the name, the browser asks the server whether it is already used by another computer, and shows the error below the field.
+- **Submission with AJAX**, with a spinner in the *Save* button while the server answers.
+  - If the server returns an error, it is shown in a Bootstrap dialog that can be closed so the user can correct the data and send the form again.
+  - If the submission is correct, the user is redirected to the detail page of the computer.
+- **Image field:** preview of the selected image, button to remove it, and drag and drop from the file explorer. When editing, the current image can be removed, and then it is deleted on the server when the form is saved.
 
-```powershell
-$env:PORT = 8080; npm start
-```
+**Detail page**
 
-### Sample data and images
-
-When the application starts and both collections are empty, it:
-
-1. Copies each sample image from `data/uploads/` to `uploads/`, falling back to `public/images/` when it is not in `data/uploads/`.
-2. Inserts nine example computers (three of each type) with two components each.
-
-If the database already contains data, nothing is inserted. Since the catalog shows 6 computers per page, the sample data fills two pages.
-
-`uploads/` is not stored in Git, and neither is `node_modules/`. Both are listed in `.gitignore`. The application creates `uploads/` automatically.
-
-To start again from the sample data, stop the application, drop the `pc_parts_catalog` database (for example with `mongosh pc_parts_catalog --eval "db.dropDatabase()"`), delete the contents of `uploads/` and start the application again.
-
-### Application screenshots
-
-**Main page: search, category filter and pagination**
-
-![Main page: search bar, category filter and result counter](public/images/search-filter.png)
-
-![Main page: computer cards and pagination links](public/images/catalog.png)
-
-**Computer detail page with its components**
-
-![Computer detail page with its components](public/images/computer-detail.png)
-
-**Create and edit forms** (the same form is reused for creating and editing)
-
-![Create computer form](public/images/computer-form.png)
-
-![Edit component form](public/images/component-form.png)
-
-**Confirmation pages**
-
-![Confirmation after creating a computer](public/images/confirmation.png)
-
-![Confirmation after deleting a computer](public/images/deletion-confirmation.png)
+- **Delete computer:** the *Delete* button opens a confirmation dialog. If the user accepts, the computer is deleted with AJAX (with a spinner). If the server returns an error, it is shown inside the dialog; otherwise the user is redirected to the main page.
+- **Add component:** the form is validated in the browser (errors below the fields), and the *type* is also checked with AJAX because a computer cannot have two components of the same type. It is sent with AJAX and a spinner. If it is correct, the form is cleared and the new component is added to the list without reloading the page. If the server returns an error, it is shown in a dialog.
+- **Edit component:** there is no separate page. When the user presses *Edit*, the card is replaced by a form with the current data (loaded with AJAX), with the same validations as when creating. If the server accepts the changes, the form is replaced by the updated card; if not, a dialog shows the error. *Cancel* shows the original card again.
+- **Delete component:** done with AJAX with a spinner. If it is correct, the card disappears from the list without reloading the page; if the server returns an error, a dialog shows it.
+- The components of the form also have the image field (preview, remove and drag and drop).
 
 ### Routes
 
 | Method | Path | Description |
 | --- | --- | --- |
-| `GET` | `/computers?q=&type=&page=` | Paginated catalog with search and category filter |
-| `GET` | `/computers/new` | Form to create a computer |
-| `POST` | `/computers` | Create a computer |
-| `GET` | `/computers/:id` | Computer detail with its components |
-| `GET` | `/computers/:id/edit` | Form to edit a computer |
-| `POST` | `/computers/:id/edit` | Update a computer |
-| `POST` | `/computers/:id/delete` | Delete a computer and its components |
-| `GET` | `/computers/:computerId/components/new` | Form to add a component |
-| `POST` | `/computers/:computerId/components` | Create a component |
-| `GET` | `/computers/:computerId/components/:componentId` | Component detail |
-| `GET` | `/computers/:computerId/components/:componentId/edit` | Form to edit a component |
-| `POST` | `/computers/:computerId/components/:componentId/edit` | Update a component |
-| `POST` | `/computers/:computerId/components/:componentId/delete` | Delete a component |
-| `GET` | `/uploads/:filename` | Serve an uploaded image |
+| `GET` | `/?search=&category=` | Main page (first page of computers) with search and category filter |
+| `GET` | `/computers/page?page=&search=&category=` | HTML cards of one page (infinite scroll). The header `X-Has-More` tells whether there are more pages |
+| `GET` | `/computer/new` | Form to create a computer |
+| `POST` | `/computer/new` | Create a computer (JSON answer) |
+| `GET` | `/computer/check-name?name=&id=` | AJAX validation: is the name available? |
+| `GET` | `/computer/:id` | Computer detail with its components |
+| `GET` | `/computer/:id/edit` | Form to edit a computer |
+| `POST` | `/computer/:id/edit` | Update a computer (JSON answer) |
+| `POST` | `/computer/:id/delete` | Delete a computer, its components and their images |
+| `GET` | `/computer/:id/image` | Image of a computer |
+| `GET` | `/computer/:id/component/check-type?type=&componentId=` | AJAX validation: is the component type available in this computer? |
+| `POST` | `/computer/:id/component/new` | Create a component (JSON answer with the rendered card) |
+| `GET` | `/computer/:id/component/:componentId/edit` | Edit form of a component (JSON answer with the rendered form) |
+| `POST` | `/computer/:id/component/:componentId/edit` | Update a component (JSON answer with the rendered card) |
+| `POST` | `/computer/:id/component/:componentId/delete` | Delete a component (JSON answer) |
+| `GET` | `/computer/:id/component/:componentId/image` | Image of a component |
 
-`/` redirects to `/computers`.
+The JSON answers have the form `{ "valid": true, ... }` when the operation succeeds and `{ "valid": false, "errors": [...] }` (with an HTTP error status) when it does not.
 
 ### Validation rules
 
-The browser validates every field it can with HTML attributes. The server repeats **all** validations, so invalid data is rejected even if the browser checks are removed.
+The browser validates every field before sending the form, and the server repeats the validations, so invalid data is rejected even if the browser checks are bypassed.
+
+**Computer**
 
 | Field | Rule |
 | --- | --- |
-| Name | Required, up to 100 characters, starts with an uppercase letter. Unique among computers; unique within a computer for components (case-insensitive) |
-| Brand | Required, up to 100 characters |
-| Type | One of the listed categories |
-| Description | Between 10 and 2000 characters |
-| Price | Non-negative number with up to two decimals |
-| Release date | Valid calendar date (computers) |
-| Used | Boolean (computers) |
-| Image | Required when creating. PNG, JPEG or WebP, up to 5 MB. The file content is checked, not only its declared type |
+| Name | Required, starts with an uppercase letter, not used by another computer (case-insensitive) |
+| Company | Required |
+| Category | One of `High End`, `Low End`, `Modern Computer` |
+| Release date | Valid date |
+| Price | Number between 0 and 10000 |
+| Description | Between 20 and 500 characters |
+| Image | Optional. The browser only accepts image files |
 
-### Error and confirmation pages
+**Component**
 
-Both pages reuse a single template each and share the header and footer partials with the rest of the site.
-
-- **Confirmation page** (`confirmation.mustache`): shown after creating, editing or deleting a computer or a component. It states what happened and links to the item or back to the catalog. Deletions are shown in red.
-- **Error page** (`error.mustache`): shown when a form is invalid (empty or incorrect fields, duplicated name), when an identifier is malformed, when an item does not exist, when an image is rejected and when the database is unavailable. It explains the problem and includes a button that goes back to the right page, for example to the form that was being filled.
+| Field | Rule |
+| --- | --- |
+| Type | One of the listed types, not used by another component of the same computer |
+| Model | Required, up to 100 characters |
+| Price | Number between 0 and 5000 |
+| Description | Between 10 and 1000 characters |
+| Image | Optional. The browser only accepts image files |
 
 ### Project structure and file descriptions
 
 ```text
 webapp09/
-├── data/                       Sample data and images copied to uploads/ on first start
+├── data/
+│   ├── data.json               Sample computers
+│   ├── ComponentsData.json     Sample components
+│   └── uploads/                Sample images, copied to uploads/ on start
 ├── public/
 │   ├── css/Style.css
-│   └── images/                 Static and fallback sample images
+│   ├── images/                 Static images (logo, screenshots, fallback images)
+│   └── js/                     Client-side JavaScript
 ├── src/
 │   ├── app.js
-│   ├── config/catalog.js
-│   ├── database/
-│   │   ├── pc-parts-db.js
-│   │   └── seed-if-empty.js
-│   ├── lib/
-│   │   ├── catalog.js
-│   │   ├── http.js
-│   │   ├── images.js
-│   │   └── validation.js
-│   ├── computers/computer.routes.js
-│   └── components/component.routes.js
-├── test/                       Automated tests
-├── views/
-│   ├── partials/               Shared header and footer
-│   └── pc-parts/               Page templates
+│   ├── router.js
+│   ├── board.js
+│   └── load_data.js
+├── views/                      Mustache templates
 ├── uploads/                    Uploaded images (created at runtime, not in Git)
-├── .env.example
 ├── .gitignore
 ├── LICENSE
 ├── package.json
 └── README.md
 ```
 
+**Server**
+
 | File | Responsibility |
 | --- | --- |
-| `src/app.js` | Creates the Express app, configures Mustache, static files and routers, handles 404 and unexpected errors, connects to MongoDB, seeds the data and starts the server |
-| `src/config/catalog.js` | Categories, page size and validation limits |
-| `src/database/pc-parts-db.js` | Connects once to MongoDB and exposes the `computers` and `components` collections |
-| `src/database/seed-if-empty.js` | Inserts the example computers and components and copies the `data/` images to `uploads/` when the database is empty |
-| `src/lib/validation.js` | Server-side validation of computers and components, and helpers for duplicate-name and search filters |
-| `src/lib/images.js` | Image upload with multer, content check, random stored names, serving, and removal of unused images |
-| `src/lib/http.js` | Helpers that render the confirmation and error pages and check the database connection |
-| `src/lib/catalog.js` | Shared lookup (computer by ID) and presentation of documents for the views |
-| `src/computers/computer.routes.js` | Catalog listing with search, filter and pagination, plus computer detail, create, edit and delete |
-| `src/components/component.routes.js` | Component detail, create, edit and delete, always scoped to a computer |
-| `test/*.test.js` | Automated tests (`npm test`) for the seed and for the deletion confirmations |
-| `views/partials/header.mustache`, `views/partials/footer.mustache` | Header with navigation and footer, reused by every page |
-| `views/pc-parts/index.mustache` | Main page: search form, category filter, grid and pagination |
-| `views/pc-parts/details.mustache` | Computer detail page with its components |
-| `views/pc-parts/create.mustache` | Computer form, reused for creating and editing |
-| `views/pc-parts/components/create.mustache` | Component form, reused for creating and editing |
-| `views/pc-parts/components/details.mustache` | Component detail page |
-| `views/pc-parts/confirmation.mustache` | Confirmation page for created, updated and deleted items |
-| `views/pc-parts/error.mustache` | Error page for form errors and other failures |
+| `src/app.js` | Creates the Express app, configures Mustache and static files, registers the router and starts the server on port 3000 |
+| `src/router.js` | All the routes: pages, AJAX validations, creation, edition and deletion of computers and components, infinite scroll pages and images. Contains the server-side validation |
+| `src/board.js` | Access to MongoDB: connection, collections and the queries on computers and components |
+| `src/load_data.js` | Copies the sample images to `uploads/` and loads the sample data when the database is empty |
+
+**Client (`public/`)**
+
+| File | Responsibility |
+| --- | --- |
 | `public/css/Style.css` | Site styles |
-| `public/images/` | Static images: favicon and fallback image shown when an image is missing |
-| `data/` | Sample images used by the seed |
-| `.env.example` | Example of the optional environment variables |
+| `public/js/ui.js` | Shared dialogs (errors, messages, confirmation) and `setBusy`, which shows a spinner in a button while a request is running |
+| `public/js/form_validation.js` | Shared helpers to validate a form and show the errors below the fields |
+| `public/js/image_field.js` | Shared image field behavior: preview, remove, current image removal and drag and drop |
+| `public/js/infinite_scroll.js` | Infinite scroll of the main page |
+| `public/js/computer_form.js` | New computer and edit computer forms: validation, name check, AJAX submission and image field |
+| `public/js/delete_computer.js` | Confirmation and AJAX deletion of a computer in the detail page |
+| `public/js/components.js` | Components of the detail page: create, edit in place and delete with AJAX, and validation of the type |
 
-### Automated tests
+**Views (`views/`)**
 
-```sh
-npm test
-```
-
-The tests use in-memory mocks, so they do not need MongoDB.
+| File | Responsibility |
+| --- | --- |
+| `header.html`, `footer.html` | Shared head, navigation bar (with the search box) and footer. `footer.html` also loads Bootstrap |
+| `modal.html` | Generic Bootstrap dialog used by `ui.js` (included from the footer) |
+| `Index.html` | Main page: category filter, grid and infinite scroll sentinel |
+| `computer_cards.html` | Cards of the main page, used by `Index.html` and by the infinite scroll answer |
+| `show_computer.html` | Computer detail page, with the delete dialog and the new component form |
+| `components_list.html`, `component_card.html` | List of components and the card of one component (also returned by AJAX) |
+| `Component_form.html` | Component form, reused for creating and for editing in place |
+| `computer_form.html` | Computer form, reused for creating and editing, with the error dialog |
+| `error.html`, `message.html` | Full pages for errors and messages |
 
 ### Demo script
 
-1. Open `/computers`: show the first page of the catalog and go to page 2 with the pagination links.
-2. Search by a computer name, then clear the search.
-3. Filter by a computer type.
-4. Open a computer and show its image, its data (the URL contains its ID) and its components.
-5. Create a computer with valid data and an image; show the confirmation page and open the new computer.
-6. Try to create another computer with the same name, and then one with an invalid value: the error page explains the problem and goes back to the form. Remove the HTML constraints from the form in the browser inspector and submit invalid data to show that the server still rejects it.
-7. Edit the computer, change its image and show the confirmation. Edit it again without selecting an image to show that the previous one is kept.
-8. Add a component to the computer, show its confirmation and detail page.
-9. Edit the component and show the confirmation.
-10. Delete the component and show the confirmation.
-11. Delete a computer that has components and show the confirmation, which reports how many components were removed.
+1. Open the main page and scroll down: the next computers are loaded automatically until the end (4 pages).
+2. Search by a computer name and filter by category.
+3. Open *Build your PC* and send the empty form: the errors appear below the fields.
+4. Type a name that starts with a lowercase letter, and then the name of an existing computer: the errors appear below the field.
+5. Fill the form correctly, select an image (preview, remove it, drag it again) and save: the spinner is shown and the user is redirected to the detail page.
+6. In the detail page, add a component: show the validations (including a repeated type), and that the card is added without reloading and the form is cleared.
+7. Edit the component in place, change a value and save; then edit another one and cancel.
+8. Delete a component.
+9. Edit the computer, remove its image and save; the user is redirected to the detail page.
+10. Delete the computer: the confirmation dialog is shown and, after accepting, the user is redirected to the main page.
 
 ### Demo video
 
-[▶ Watch the demo on YouTube][https://youtu.be/Gp89TCgJCcU]
+TODO: add the link to the video of Practice 3, in the format `[▶ Watch the Practice 3 demo on YouTube](https://youtu.be/XXXX)`.
 
 ### Team participation
 
+TODO: each member must add (the same format as in Practice 2):
+
+- A paragraph describing the tasks done in Practice 3.
+- The 5 most significant commits, each one as a link to the commit in GitHub.
+- The 5 files in which the member participated most, each one as a link to the file in GitHub.
+
 #### Pablo Montes Gilete
-cbc5642 — “12 AM fixes”
-(Upgraded the path for computers and components. Also added test.)
-7f09139 — “Bootstrap and new UI”
-9bc8cef — “feat: update seed data and implement image handling…”
+
+TODO
 
 #### Yoel Alejandro Adán González
 
-R1.[1c14ef3](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/1c14ef3aa6072f84e4a5e349d3ee757ac823bef3) 
-2. [f7ea9d8](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/f7ea9d846ca9c9511c48b8a888aefb896a028ed2) — Update package-lock.json to add dotenv and update dependencies
-3. [797b536](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/797b536cafd63b57f122c57cc159c8cb46e7435c) — Update stylesheet and icon links for consistency across HTML files(Linux)
-
+TODO
 
 #### Alvaro Pastrana Lopez
 
-[c575705] — “Cambios”
-Integrated most of the new catalog structure, routes, database, tests, views, and migrations.
+TODO
 
-[1c14ef3] — “Add initial project files…”
-Added the main application logic, database connection, and initial server configuration.
+## License
 
-[797b536] — “Update stylesheet and icon links…”
-Improved visual consistency by correctly linking stylesheets and icons across all pages.
-
-
+This project is licensed under the [Apache License 2.0](LICENSE).
