@@ -386,22 +386,9 @@ webapp09/
 | `computer_form.html` | Computer form, reused for creating and editing, with the error dialog |
 | `error.html`, `message.html` | Full pages for errors and messages |
 
-### Demo script
-
-1. Open the main page and scroll down: the next computers are loaded automatically until the end (4 pages).
-2. Search by a computer name and filter by category.
-3. Open *Build your PC* and send the empty form: the errors appear below the fields.
-4. Type a name that starts with a lowercase letter, and then the name of an existing computer: the errors appear below the field.
-5. Fill the form correctly, select an image (preview, remove it, drag it again) and save: the spinner is shown and the user is redirected to the detail page.
-6. In the detail page, add a component: show the validations (including a repeated type), and that the card is added without reloading and the form is cleared.
-7. Edit the component in place, change a value and save; then edit another one and cancel.
-8. Delete a component.
-9. Edit the computer, remove its image and save; the user is redirected to the detail page.
-10. Delete the computer: the confirmation dialog is shown and, after accepting, the user is redirected to the main page.
-
 ### Demo video
 
-TODO: add the link to the video of Practice 3, in the format `[▶ Watch the Practice 3 demo on YouTube](https://youtu.be/XXXX)`.
+[▶ Watch the Practice 3 demo on YouTube][(https://youtu.be/uYvr-X6W3Mk)]
 
 ### Team participation
 
