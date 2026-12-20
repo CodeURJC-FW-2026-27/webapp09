@@ -32,12 +32,6 @@ function showError(res, errors, backUrl, backText) {
     res.status(400).render('error', { errors, backUrl, backText });
 }
 
-// Shows a confirmation page with a message and a link to the next page
-function showMessage(res, title, message, nextUrl, nextText) {
-
-    res.render('message', { title, message, nextUrl, nextText });
-}
-
 // Sends a list of errors as JSON (used by the AJAX forms)
 function sendErrors(res, errors, status = 400) {
 
@@ -48,6 +42,9 @@ function sendErrors(res, errors, status = 400) {
 // minimum and maximum length of the description field
 const MIN_DESCRIPTION = 20;
 const MAX_DESCRIPTION = 500;
+
+// maximum price of a PC build
+const MAX_PRICE = 10000;
 
 // A date is valid if it is not empty and can be parsed
 function isValidDate(date) {
@@ -96,8 +93,8 @@ async function validateComputer(data, currentId = null) {
         errors.push('Date is invalid.');
     }
 
-    if (!data.price?.trim() || !Number.isFinite(price) || price < 0 || price > 10000) {
-        errors.push('Price must be a number between 0 and 10000.');
+    if (!data.price?.trim() || !Number.isFinite(price) || price < 0 || price > MAX_PRICE) {
+        errors.push(`Price must be a number between 0 and ${MAX_PRICE}.`);
     }
 
     if (!description || description.length < MIN_DESCRIPTION || description.length > MAX_DESCRIPTION) {
@@ -150,7 +147,6 @@ async function loadComputersPage(filters, page) {
 }
 
 // Saves a PC build: serves both for creating (without id) and editing (with id)
-
 async function saveComputer(req, res) {
 
     const id = req.params.id;
@@ -312,7 +308,7 @@ router.post('/computer/:id/delete', async (req, res) => {
     const computer = await board.deleteComputer(req.params.id);
 
     if (!computer) {
-        return showError(res, ['PC build does not exist.'], '/', 'Go to homepage');
+        return sendErrors(res, ['PC build does not exist.'], 404);
     }
 
     // if the PC build had an image, we also delete the file from uploads
@@ -324,7 +320,7 @@ router.post('/computer/:id/delete', async (req, res) => {
         await removeUpload(component.imageFilename);
     }
 
-    showMessage(res, 'PC build deleted', 'The PC build was deleted successfully.', '/', 'Go to homepage');
+    res.json({ valid: true });
 });
 
 // Renders the form for creating or editing a PC build, with the current values filled in
@@ -353,7 +349,7 @@ function componentFormData(action, component, cancelUrl) {
 
     const types = COMPONENT_TYPES.map(name => ({ name, selected: name === component.type }));
 
-        // idSuffix keeps the field ids unique when there is more than one form in the page
+    // idSuffix keeps the field ids unique when there is more than one form in the page
     return {
         action, component, types, cancelUrl,
         isEdit: Boolean(component._id),
@@ -463,7 +459,7 @@ async function saveComponent(req, res) {
         description: req.body.description.trim()
     };
 
-        // If a new image is uploaded, it replaces the previous one; otherwise, the current image is kept
+    // If a new image is uploaded, it replaces the previous one; otherwise, the current image is kept
     // (unless the user asked to remove it while editing)
     const removeImage = isEdit && !req.file && req.body.removeImage === 'true';
 

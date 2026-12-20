@@ -44,3 +44,22 @@ export function clearValidation(form) {
         field.classList.remove('is-valid');
     }
 }
+
+
+// Asks the server if the value of a field is available (name, type...). Returns true only if it is
+export async function checkAvailability(field, url, params) {
+
+    const value = field.value;
+
+    const response = await fetch(`${url}?${new URLSearchParams(params)}`);
+    const result = await response.json();
+
+    // Ignore the answer if the user has changed the value while waiting for the server
+    if (field.value !== value) {
+        return false;
+    }
+
+    showFieldError(field, result.message);
+
+    return result.valid;
+}

@@ -1,5 +1,5 @@
-import { setBusy, showErrorModal } from '/js/ui.js';
-import { showFieldError, validateField, validateForm, clearValidation } from '/js/form_validation.js';
+import { setBusy, sendRequest } from '/js/ui.js';
+import { validateField, validateForm, clearValidation, checkAvailability } from '/js/form_validation.js';
 import { setupImageFields, resetImageField } from '/js/image_field.js';
 
 // Limits of the component form (the same as in the server)
@@ -56,46 +56,17 @@ setupImageFields(form);
 setupImageFields(list);
 
 
-// Sends a request to the server. Returns the JSON answer, or null after showing the errors in a dialog
-async function sendRequest(url, options, errorTitle) {
-
-    const response = await fetch(url, options);
-    const isJson = response.headers.get('content-type')?.includes('application/json');
-
-    if (response.ok && isJson) {
-        return await response.json();
-    }
-
-    // The errors of the server come in JSON; any other answer is an unexpected error
-    const body = isJson ? await response.json() : null;
-    showErrorModal(body?.errors ?? ['Unexpected server error. Please try again.'], errorTitle);
-
-    return null;
-}
-
-
 // Asks the server if the selected type is free in the PC build. Returns true only if it is available
 async function checkTypeAvailability(componentForm) {
 
     const typeField = componentForm.elements['type'];
-    const type = typeField.value;
 
-    if (componentValidators.type(type) !== '') {
+    if (componentValidators.type(typeField.value) !== '') {
         return false;
     }
 
-    const params = new URLSearchParams({ type, componentId: componentForm.dataset.componentId });
-    const response = await fetch(`${componentForm.dataset.checkUrl}?${params}`);
-    const result = await response.json();
-
-    // Ignore the answer if the user has changed the type while waiting for the server
-    if (typeField.value !== type) {
-        return false;
-    }
-
-    showFieldError(typeField, result.message);
-
-    return result.valid;
+    return await checkAvailability(typeField, componentForm.dataset.checkUrl,
+        { type: typeField.value, componentId: componentForm.dataset.componentId });
 }
 
 
@@ -149,7 +120,7 @@ async function createComponent(event) {
     emptyMessage.classList.add('d-none');
     form.reset();
     clearValidation(form);
-        resetImageField(form);
+    resetImageField(form);
 }
 
 
