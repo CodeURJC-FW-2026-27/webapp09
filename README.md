@@ -400,7 +400,11 @@ TODO: each member must add (the same format as in Practice 2):
 
 #### Pablo Montes Gilete
 
-TODO
+- [`40ad4d8`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/40ad4d8) — Refactored infinite scroll and computer deletion to improve error handling and readability.
+- [`10fdedf`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/10fdedf) — Added AJAX computer deletion, confirmation and error dialogs, and loading indicators.
+- [`2e448af`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/2e448af) — Implemented infinite scroll for computer listings and added reusable computer card templates.
+- [`0c06695`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/0c06695) — Added a shared computer form for creating and editing computers.
+- [`b9cf56a`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/b9cf56a) — Refactored computer forms and routing, and reorganized the views for computer management.
 
 #### Yoel Alejandro Adán González
 
