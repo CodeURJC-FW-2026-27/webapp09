@@ -1,8 +1,8 @@
 
-// Fetch and append another page when the sentinel is visible.
+// Fetch and append another page when the user scrolls near the bottom.
 
 const FIRST_LOADED_PAGE = 1;
-const PRELOAD_MARGIN = '0px';
+const BOTTOM_MARGIN = 200;
 
 const sentinel = document.getElementById('scroll-sentinel');
 
@@ -18,16 +18,14 @@ function startInfiniteScroll(sentinel) {
 
     let nextPage = FIRST_LOADED_PAGE + 1;
     let loading = false;
+    let failed = false;
 
-    const observer = new IntersectionObserver(function(entries) {
+    // Check whether the sentinel is near the bottom of the screen
+    function isNearBottom() {
 
-        for (const entry of entries) {
-            if (entry.isIntersecting) {
-                loadNextPage();
-            }
-        }
-
-    }, { rootMargin: PRELOAD_MARGIN });
+        return window.innerHeight + window.scrollY >=
+            sentinel.offsetTop - BOTTOM_MARGIN;
+    }
 
 
     // Build the URL for the next page
@@ -41,17 +39,17 @@ function startInfiniteScroll(sentinel) {
 
 
     // Show or hide the loading and error messages
-    function showStatus(isLoading, failed) {
+    function showStatus(isLoading, hasFailed) {
 
         spinner.classList.toggle('d-none', !isLoading);
-        errorBox.classList.toggle('d-none', !failed);
+        errorBox.classList.toggle('d-none', !hasFailed);
     }
 
 
     // Load the next page
     async function loadNextPage() {
 
-        if (loading) {
+        if (loading || failed) {
             return;
         }
 
@@ -64,9 +62,9 @@ function startInfiniteScroll(sentinel) {
         if (!response.ok) {
 
             loading = false;
+            failed = true;
             showStatus(false, true);
 
-            observer.unobserve(sentinel);
             return;
         }
 
@@ -81,7 +79,7 @@ function startInfiniteScroll(sentinel) {
         // Check whether there are more pages
         if (response.headers.get('X-Has-More') !== 'true') {
 
-            observer.disconnect();
+            window.removeEventListener('scroll', loadIfNeeded);
             sentinel.remove();
 
             loading = false;
@@ -91,22 +89,35 @@ function startInfiniteScroll(sentinel) {
         showStatus(false, false);
         loading = false;
 
-        // Observe the sentinel again
-        if (sentinel.isConnected) {
-            observer.unobserve(sentinel);
-            observer.observe(sentinel);
+        // Check again in case the sentinel is still near the bottom
+        loadIfNeeded();
+    }
+
+
+    // Load another page when the user is near the bottom
+    function loadIfNeeded() {
+
+        if (isNearBottom()) {
+            loadNextPage();
         }
     }
 
 
     // Allow the user to retry after an HTTP error
-    errorBox.querySelector('button').addEventListener('click', function() {
+    function retry() {
 
+        failed = false;
         showStatus(false, false);
-        observer.observe(sentinel);
 
-    });
+        loadNextPage();
+    }
 
 
-    observer.observe(sentinel);
+    errorBox.querySelector('button').addEventListener('click', retry);
+
+    // Detect when the user scrolls
+    window.addEventListener('scroll', loadIfNeeded);
+
+    // Check the initial page in case it does not fill the screen
+    loadIfNeeded();
 }
