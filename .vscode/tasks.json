@@ -4,7 +4,10 @@
 		{
 			"label": "Start PC Parts Catalog",
 			"type": "shell",
-			"command": "npm.cmd",
+			"command": "npm",
+			"windows": {
+				"command": "npm.cmd"
+			},
 			"args": [
 				"start"
 			],
