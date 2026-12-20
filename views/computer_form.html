@@ -64,23 +64,20 @@
                 <div class="mb-3">
                     <label class="form-label" for="image">Image</label>
 
-                    <div id="image-drop-area" class="border rounded p-3 text-center">
+                    <div class="image-field border rounded p-3 text-center">
                         <p class="mb-2">Drag an image here or choose a file</p>
                         <input class="form-control" type="file" id="image" name="image" accept="image/*">
 
-                        <img id="image-preview" class="img-fluid rounded border mt-3 d-none" alt="Selected image preview"
-                            style="max-height: 250px; object-fit: contain;">
-                        <button type="button" id="remove-image" class="btn btn-outline-danger btn-sm mt-2 d-none">Remove image</button>
+                        <img class="image-preview img-fluid rounded border mt-3 d-none" alt="Selected image preview"
+                             style="max-height: 250px; object-fit: contain;">
+                        <button type="button" class="remove-image btn btn-outline-danger btn-sm mt-2 d-none">Remove image</button>
                     </div>
 
-                    <input type="hidden" id="remove-image-flag" name="removeImage" value="false">
+                    <input type="hidden" name="removeImage" value="false">
                     {{#isEdit}}<div class="form-text">Leave empty to keep the current image.</div>{{/isEdit}}
                 </div>
 
-                <button type="submit" id="save-button" class="btn btn-outline-dark">
-                    <span class="spinner-border spinner-border-sm d-none" aria-hidden="true"></span>
-                    Save
-                </button>
+                <button type="submit" id="save-button" class="btn btn-outline-dark">Save</button>
                 <a href="{{cancelUrl}}" class="btn btn-outline-secondary">Cancel</a>
             </form>
         </div>
@@ -90,11 +87,14 @@
             <h2 class="mb-4">Current image:</h2>
 
             {{#computer.imageFilename}}
-            <img id="current-image" src="/computer/{{computer._id}}/image"
-                 alt="{{computer.name}}"
-                 class="img-fluid rounded border"
-                 style="width: 100%; max-height: 450px; object-fit: contain;">
-                 <button type="button" id="remove-current-image" class="btn btn-outline-danger btn-sm mt-2">Remove current image</button>
+            <div class="current-image">
+                <img src="/computer/{{computer._id}}/image"
+                     alt="{{computer.name}}"
+                     class="img-fluid rounded border"
+                     style="width: 100%; max-height: 450px; object-fit: contain;">
+                <button type="button" form="computer-form"
+                        class="remove-current-image btn btn-outline-danger btn-sm mt-2">Remove current image</button>
+            </div>
             {{/computer.imageFilename}}
 
             {{^computer.imageFilename}}
@@ -105,21 +105,7 @@
 
     </div>
 </div>
-<div class="modal fade" id="error-modal" tabindex="-1" aria-labelledby="error-modal-title" aria-hidden="true">
-    <div class="modal-dialog">
-        <div class="modal-content">
-            <div class="modal-header">
-                <h5 class="modal-title" id="error-modal-title">The PC build could not be saved</h5>
-                <button type="button" class="btn-close" data-bs-dismiss="modal" aria-label="Close"></button>
-            </div>
-            <div class="modal-body">
-                <ul id="error-modal-list" class="mb-0"></ul>
-            </div>
-            <div class="modal-footer">
-                <button type="button" class="btn btn-outline-secondary" data-bs-dismiss="modal">Close</button>
-            </div>
-        </div>
-    </div>
-</div>
-<script src="/js/computer_form.js"></script>
+
+<script type="module" src="/js/computer_form.js"></script>
+
 {{> footer}}

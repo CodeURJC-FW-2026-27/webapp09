@@ -1,5 +1,5 @@
 
-// Reusable UI for the used of all members.
+// Reusable UI helpers shared by all the pages.
 // The dialog markup is in views/modal.html.
 
 // Opens the generic dialog.
@@ -117,4 +117,22 @@ export function setBusy(button, busy) {
     spinner.classList.toggle('d-none', !busy);
     button.disabled = busy;
 
+}
+
+
+// Sends a request to the server. Returns the JSON answer, or null after showing the errors in a dialog
+export async function sendRequest(url, options, errorTitle) {
+
+    const response = await fetch(url, options);
+    const isJson = response.headers.get('content-type')?.includes('application/json');
+
+    if (response.ok && isJson) {
+        return await response.json();
+    }
+
+    // The errors of the server come in JSON; any other answer is an unexpected error
+    const body = isJson ? await response.json() : null;
+    showErrorModal(body?.errors ?? ['Unexpected server error. Please try again.'], errorTitle);
+
+    return null;
 }

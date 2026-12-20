@@ -1,8 +1,4 @@
-import express from 'express';
 import { MongoClient, ObjectId } from 'mongodb';
-
-const router = express.Router();
-export default router;
 
 const client = new MongoClient('mongodb://localhost:27017');
 
@@ -26,16 +22,6 @@ export async function addComputer(computer) {
 export async function deleteComputer(id) {
 
     return await computers.findOneAndDelete({ _id: new ObjectId(id) });
-}
-
-export async function deleteComputers() {
-
-    return await computers.deleteMany();
-}
-
-export async function getComputers() {
-
-    return await computers.find().toArray();
 }
 
 export async function getComputer(id) {
@@ -129,11 +115,13 @@ export async function updateComponent(id, fields) {
 
     return await components.updateOne({ _id: new ObjectId(id) }, { $set: fields });
 }
+
 // Removes the image of a component (the file must be deleted by the caller)
 export async function removeComponentImage(id) {
 
     return await components.updateOne({ _id: new ObjectId(id) }, { $unset: { imageFilename: '' } });
 }
+
 export async function deleteComponents() {
 
     return await components.deleteMany();
