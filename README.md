@@ -392,12 +392,6 @@ webapp09/
 
 ### Team participation
 
-TODO: each member must add (the same format as in Practice 2):
-
-- A paragraph describing the tasks done in Practice 3.
-- The 5 most significant commits, each one as a link to the commit in GitHub.
-- The 5 files in which the member participated most, each one as a link to the file in GitHub.
-
 #### Pablo Montes Gilete
 
 - [`40ad4d8`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/40ad4d8) — Refactored infinite scroll and computer deletion to improve error handling and readability.
@@ -408,11 +402,19 @@ TODO: each member must add (the same format as in Practice 2):
 
 #### Yoel Alejandro Adán González
 
-TODO
+- [`301da19`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/301da19d772d6a89981114f659f236758ea739f6) — Refactored form handling and validation, shared client-side helpers, and improved delete confirmation interactions.
+- [`eec3ce6`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/eec3ce63e3541819682d5706353ac453305d4c1f) — Implemented AJAX computer form submission with error handling and a loading spinner.
+- [`8f2f1b9`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/8f2f1b9221e7290430358e288a14e678f301de87) — Added image uploads with preview and drag-and-drop support.
+- [`2c0529b`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/2c0529b8ddd8a4ca4dc91e44c4358aba98fb78b5) — Added AJAX validation to check for duplicate computer names.
+- [`cd2399d`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/cd2399d17a0027afd567021f73574e12d6b574fd) — Added validation for computer form fields.
 
 #### Alvaro Pastrana Lopez
 
-TODO
+- [`bcfac14`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/bcfac14096c6d201470d9e431c2170fdbf6261b8) — Added image handling for components with AJAX, including preview and removal.
+- [`e4a1d8d`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/e4a1d8dc21d769e95e209e944db1f6b3738ceed8) — Added component validation with AJAX, Bootstrap and JavaScript.
+- [`b0548ab`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/b0548ab7c12db65c2f079aac629f5e2420e7beed) — Implemented editing components with AJAX.
+- [`3e59d73`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/3e59d73465a691ee50f687c4c2750edcccb47a95) — Implemented deleting components with AJAX.
+- [`8b59007`](https://github.com/CodeURJC-FW-2026-27/webapp09/commit/8b59007524c63fa4557144084b0cedcc57536265) — Implemented adding components with AJAX.
 
 ## License
 
